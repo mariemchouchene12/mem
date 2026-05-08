@@ -1,0 +1,50 @@
+<div class="auth-page">
+
+  <div class="auth-left">
+    <img src="assets/login.png" alt="Illustration de connexion" class="illus" />
+  </div>
+
+  <!-- Carte droite -->
+  <div class="auth-right">
+    <div class="auth-card">
+
+      <div class="card-head">
+        <h2>Bienvenue</h2>
+        <p>Veuillez vous connecter à votre compte</p>
+      </div>
+
+      @if (errorMsg) {
+        <div class="alert error">
+          {{ errorMsg }}
+        </div>
+      }
+
+      <!-- Email -->
+      <div class="field">
+        <span class="icon">✉️</span>
+        <input [(ngModel)]="email" type="email" placeholder="Adresse e-mail" />
+      </div>
+
+      <!-- Mot de passe -->
+      <div class="field">
+        <span class="icon">🔒</span>
+        <input [(ngModel)]="password" type="password" placeholder="Mot de passe" />
+      </div>
+
+      <div class="forgot">
+        <a href="#">Mot de passe oublié ?</a>
+      </div>
+
+      <button class="btn-login" (click)="submit()" [disabled]="loading">
+        {{ loading ? 'Connexion en cours...' : 'Se connecter' }}
+      </button>
+
+      <div class="bottom">
+        Vous n’avez pas de compte ?
+        <a routerLink="/register">S’inscrire</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,144 @@
+<app-sidebar></app-sidebar>
+
+<div class="profile-page">
+
+  <!-- HEADER -->
+  <div class="profile-header" *ngIf="user; else loading">
+    
+    <div class="user-block">
+      <div class="avatar">
+        {{ user.nom.charAt(0) }}{{ user.prenom.charAt(0) }}
+      </div>
+
+      <div class="user-info">
+        <div class="user-name">
+          👤 {{ user.nom }} {{ user.prenom }}
+        </div>
+
+        <div class="user-email">
+          ✉️ {{ user.email }}
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+
+      
+
+      <button class="btn btn-edit" *ngIf="!isEditMode" (click)="toggleEdit()">
+        ✏️ Modifier
+      </button>
+
+      <button class="btn btn-back" (click)="goBackToUsers()">
+       ↪ Retour
+      </button>
+      <button class="btn btn-cancel" *ngIf="isEditMode" (click)="toggleEdit()">
+        ❌ Annuler
+      </button>
+
+      <button class="btn btn-save" *ngIf="isEditMode" (click)="saveUser()">
+        💾 Enregistrer
+      </button>
+
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="profile-grid" *ngIf="user">
+
+    <!-- LEFT -->
+    <div class="side-panel">
+
+      <div class="info-box">
+        <span class="info-label">👤 Rôle</span>
+        <span class="badge-role">{{ user.role }}</span>
+      </div>
+
+      <div class="info-box">
+        <span class="info-label">📞 Téléphone</span>
+        <span class="info-value">{{ user.telephone || 'Non renseigné' }}</span>
+      </div>
+
+      <div class="info-box">
+        <span class="info-label">✉️ Email</span>
+        <span class="info-value email-val">{{ user.email }}</span>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="main-panel">
+
+      <!-- VIEW MODE -->
+      <div *ngIf="!isEditMode">
+
+        <div class="section-title">Informations personnelles</div>
+
+        <div class="detail-row">
+          <span class="detail-key">Nom</span>
+          <span class="detail-val">{{ user.nom }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-key">Prénom</span>
+          <span class="detail-val">{{ user.prenom }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-key">Email</span>
+          <span class="detail-val">{{ user.email }}</span>
+        </div>
+
+        <div class="detail-row last">
+          <span class="detail-key">Téléphone</span>
+          <span class="detail-val">{{ user.telephone || '-' }}</span>
+        </div>
+
+      </div>
+
+      <!-- EDIT MODE -->
+      <div *ngIf="isEditMode">
+
+        <div class="section-title">Modifier le profil</div>
+
+        <div class="edit-grid">
+
+          <div class="field">
+            <label>Nom</label>
+            <input [(ngModel)]="editUser.nom" />
+          </div>
+
+          <div class="field">
+            <label>Prénom</label>
+            <input [(ngModel)]="editUser.prenom" />
+          </div>
+
+          <div class="field field-full">
+            <label>Email</label>
+            <input [(ngModel)]="editUser.email" />
+          </div>
+
+          <div class="field field-full">
+            <label>Téléphone</label>
+            <input [(ngModel)]="editUser.telephone" />
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- LOADING -->
+<ng-template #loading>
+  <div class="loading">Chargement utilisateur...</div>
+</ng-template>
+
+<!-- ERROR -->
+<div *ngIf="errorMessage" class="error-msg">
+  {{ errorMessage }}
+</div>

@@ -1,0 +1,139 @@
+.auth-page{
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 520px;
+  align-items: center;
+  gap: 24px;
+  padding: 40px 50px;
+  background: radial-gradient(circle at 20% 20%, #dff1ff 0%, #f6fbff 45%, #ffffff 100%);
+}
+
+.auth-left{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.illus{
+  width: min(520px, 95%);
+  height: auto;
+}
+
+.auth-right{
+  display: flex;
+  justify-content: center;
+}
+
+.auth-card{
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 26px 24px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+  border: 1px solid #edf2f7;
+}
+
+.card-head{
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.card-head h2{
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #1f2a44;
+}
+
+.card-head p{
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #7b8aa0;
+}
+
+.alert{
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+.alert.error{ background: #fee2e2; color: #991b1b; }
+.alert.success{ background: #dcfce7; color: #166534; }
+
+.field{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e7eef6;
+  border-radius: 10px;
+  background: #f9fbff;
+  margin-bottom: 12px;
+}
+
+.icon{
+  width: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  opacity: .75;
+}
+
+.field input,
+.field select{
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #1f2a44;
+}
+
+.field:focus-within{
+  border-color: #84b8ff;
+  box-shadow: 0 0 0 4px rgba(56, 130, 246, 0.15);
+}
+
+.btn{
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-top: 6px;
+  background: linear-gradient(180deg, #3b82f6 0%, #2f6fe0 100%);
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 18px rgba(59,130,246,0.25);
+}
+
+.btn:disabled{
+  opacity: .7;
+  cursor: not-allowed;
+}
+
+.bottom{
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12px;
+  color: #7b8aa0;
+}
+.bottom a{
+  color: #2f6fe0;
+  font-weight: 800;
+  text-decoration: none;
+}
+.bottom a:hover{
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 980px){
+  .auth-page{
+    grid-template-columns: 1fr;
+    padding: 24px;
+  }
+  .auth-left{ order: 2; }
+  .auth-right{ order: 1; }
+}

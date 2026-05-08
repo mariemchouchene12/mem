@@ -1,0 +1,64 @@
+<app-sidebar></app-sidebar>
+
+<div class="dashboard">
+
+  <div class="header">
+    <h1>Admin Dashboard</h1>
+    <p>Overview général du système</p>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="grid" *ngIf="stats">
+
+    <div class="card blue">
+      <div class="card-title">Projets</div>
+      <div class="card-value">{{ stats.totalProjects }}</div>
+      <div class="card-sub">
+        <span>En cours: {{ stats.projectsInProgress }}</span><br>
+        <span>Terminés: {{ stats.completedProjects }}</span>
+      </div>
+    </div>
+
+    <div class="card green">
+      <div class="card-title">Clients</div>
+      <div class="card-value">{{ stats.totalClients }}</div>
+    </div>
+
+    <div class="card purple">
+      <div class="card-title">Users</div>
+      <div class="card-value">{{ stats.totalUsers }}</div>
+    </div>
+
+    <div class="card orange">
+      <div class="card-title">Types Projet</div>
+      <div class="card-value">{{ stats.totalTypesProjet }}</div>
+    </div>
+
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card" *ngIf="stats">
+
+    <h2>Types de projets & phases</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Type Projet</th>
+          <th>Phases</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let t of stats.typesProjetStats">
+          <td>{{ t.typeProjet }}</td>
+          <td>
+            <span class="badge">{{ t.totalPhases }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+</div>

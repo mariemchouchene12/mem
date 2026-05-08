@@ -1,0 +1,155 @@
+.auth-page{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns: 1fr 450px;
+  align-items:center;
+  padding:40px 60px;
+  background: radial-gradient(circle at 20% 20%, #dff1ff 0%, #f6fbff 45%, #ffffff 100%);
+}
+
+/* Left */
+.auth-left{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.illus{
+  width: min(520px, 95%);
+}
+
+/* Right */
+.auth-right{
+  display:flex;
+  justify-content:center;
+}
+
+.auth-card{
+  width:100%;
+  max-width:380px;
+  background:#fff;
+  border-radius:16px;
+  padding:30px;
+  box-shadow:0 20px 45px rgba(15,23,42,0.12);
+  border:1px solid #edf2f7;
+}
+
+/* Head */
+.card-head{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.card-head h2{
+  margin:0;
+  font-size:20px;
+  font-weight:800;
+  color:#1f2a44;
+}
+
+.card-head p{
+  margin-top:6px;
+  font-size:12px;
+  color:#7b8aa0;
+}
+
+/* Alert */
+.alert{
+  background:#fee2e2;
+  color:#991b1b;
+  padding:10px;
+  border-radius:8px;
+  margin-bottom:14px;
+  font-size:12px;
+}
+
+/* Input fields */
+.field{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border:1px solid #e7eef6;
+  border-radius:10px;
+  background:#f9fbff;
+  margin-bottom:14px;
+}
+
+.icon{
+  font-size:14px;
+  opacity:.7;
+}
+
+.field input{
+  width:100%;
+  border:0;
+  outline:none;
+  background:transparent;
+  font-size:13px;
+  color:#1f2a44;
+}
+
+.field:focus-within{
+  border-color:#3b82f6;
+  box-shadow:0 0 0 4px rgba(59,130,246,0.15);
+}
+
+/* Forgot */
+.forgot{
+  text-align:right;
+  margin-bottom:14px;
+}
+
+.forgot a{
+  font-size:12px;
+  color:#3b82f6;
+  text-decoration:none;
+}
+
+.forgot a:hover{
+  text-decoration:underline;
+}
+
+/* Button */
+.btn-login{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:linear-gradient(180deg,#3b82f6,#2563eb);
+  color:#fff;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 10px 20px rgba(59,130,246,0.3);
+}
+
+.btn-login:disabled{
+  opacity:.7;
+  cursor:not-allowed;
+}
+
+/* Bottom */
+.bottom{
+  margin-top:16px;
+  text-align:center;
+  font-size:12px;
+  color:#7b8aa0;
+}
+
+.bottom a{
+  color:#3b82f6;
+  font-weight:800;
+  text-decoration:none;
+}
+
+.bottom a:hover{
+  text-decoration:underline;
+}
+
+/* Responsive */
+@media(max-width:900px){
+  .auth-page{
+    grid-template-columns:1fr;
+    padding:20px;
+  }
+}

@@ -1,0 +1,153 @@
+<div class="tasks-section">
+
+  <h4 class="section-title">Tâches</h4>
+
+  <div *ngIf="!loaded" class="loading">Chargement...</div>
+
+  <div *ngIf="loaded">
+
+    <div class="error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+    <!-- 🔒 BANNIÈRE BLOCAGE TÂCHES -->
+    <div *ngIf="isBlocked" class="upload-blocked-banner">
+      🔒 Ajout de tâches désactivé — une Change Request est en attente de validation.
+    </div>
+
+    <!-- FORMULAIRE AJOUT : masqué si bloqué -->
+    <form #formRef="ngForm"
+          class="task-form"
+          *ngIf="isPlanificateur && users.length > 0 && !isBlocked">
+
+      <input type="text"
+             name="titre"
+             required
+             placeholder="Titre"
+             [(ngModel)]="newTache.titre" />
+
+      <textarea name="description"
+                placeholder="Description"
+                [(ngModel)]="newTache.description"></textarea>
+
+      <select name="user"
+              [(ngModel)]="selectedUserId"
+              required>
+        <option [ngValue]="null">Choisir utilisateur</option>
+        <option *ngFor="let u of users" [ngValue]="u.id">
+          {{ u.nom }} {{ u.prenom }}
+        </option>
+      </select>
+
+      <button type="button"
+              class="btn primary"
+              (click)="addTache(formRef)">
+        ➕ Ajouter
+      </button>
+    </form>
+
+    <!-- LISTE DES TÂCHES — toujours visible -->
+    <div class="tasks-list">
+
+      <div *ngIf="taches.length === 0" class="empty">Aucune tâche</div>
+
+      <div class="task-card" *ngFor="let t of taches">
+        <div class="task-header">
+          <div class="task-title">{{ t.titre }}</div>
+          <!-- Supprimer : masqué si bloqué -->
+          <button *ngIf="isPlanificateur && !isBlocked"
+                  class="btn delete-btn"
+                  (click)="deleteTache(t.idTache!)">
+            🗑️
+          </button>
+        </div>
+        <div class="task-desc">
+          <strong>Description:</strong>
+          <p>{{ t.description }}</p>
+        </div>
+        <div class="task-user" *ngIf="isPlanificateur">
+          👤 {{ t.user?.nom }} {{ t.user?.prenom }}
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+<!-- <div class="tasks-section">
+
+  <h4 class="section-title">Tâches</h4>
+
+  
+  <div *ngIf="!loaded" class="loading">
+    Chargement...
+  </div>
+
+  <div *ngIf="loaded">
+
+  
+    <div class="error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+
+    <form #formRef="ngForm"
+          class="task-form"
+          *ngIf="isPlanificateur && users.length > 0">
+
+      <input type="text"
+             name="titre"
+             required
+             placeholder="Titre"
+             [(ngModel)]="newTache.titre" />
+
+      <textarea name="description"
+                placeholder="Description"
+                [(ngModel)]="newTache.description"></textarea>
+
+      <select name="user"
+              [(ngModel)]="selectedUserId"
+              required>
+        <option [ngValue]="null">Choisir utilisateur</option>
+        <option *ngFor="let u of users" [ngValue]="u.id">
+          {{ u.nom }} {{ u.prenom }}
+        </option>
+      </select>
+
+      <button type="button"
+              class="btn primary"
+              (click)="addTache(formRef)">
+        ➕ Ajouter
+      </button>
+    </form>
+
+ 
+    <div class="tasks-list">
+
+      <div *ngIf="taches.length === 0" class="empty">
+        Aucune tâche
+      </div>
+
+      <div class="task-card" *ngFor="let t of taches">
+
+        <div class="task-header">
+          <div class="task-title">{{ t.titre }}</div>
+
+          <button *ngIf="isPlanificateur"
+                  class="btn delete-btn"
+                  (click)="deleteTache(t.idTache!)">
+            🗑️
+          </button>
+        </div>
+
+        <div class="task-desc">
+          <strong>Description:</strong>
+          <p>{{ t.description }}</p>
+        </div>
+
+        <div class="task-user" *ngIf="isPlanificateur">
+          👤 {{ t.user?.nom }} {{ t.user?.prenom }}
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div> -->

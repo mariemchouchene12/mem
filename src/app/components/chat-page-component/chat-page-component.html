@@ -1,0 +1,52 @@
+<app-sidebar></app-sidebar>
+
+<div class="chat-page">
+
+  <!-- LEFT PANEL -->
+  <div class="users-panel">
+    <div class="users-header">
+      <h3>Messages</h3>
+      <span>{{ users.length }} discussions</span>
+    </div>
+
+    <div *ngIf="users.length === 0" class="empty">
+      Aucun utilisateur disponible
+    </div>
+
+    <div
+      *ngFor="let u of users"
+      class="user-item"
+      [class.active]="selectedUser?.id === u.id"
+      (click)="selectUser(u)">
+
+      <div class="user-avatar">
+        {{ u.nom[0].toUpperCase() }}{{ u.prenom[0].toUpperCase() }}
+      </div>
+
+      <div class="user-info">
+        <div class="user-name">{{ u.nom }} {{ u.prenom }}</div>
+        <div class="user-role">{{ u.role }}</div>
+      </div>
+
+      <div class="user-status"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="chat-panel">
+
+    <app-chat-component
+      *ngIf="selectedUser"
+      [receiverId]="selectedUser.id"
+      [receiverName]="selectedUser.nom + ' ' + selectedUser.prenom">
+    </app-chat-component>
+
+    <div *ngIf="!selectedUser" class="no-chat">
+      <div class="no-chat-icon">💬</div>
+      <h2>Bienvenue dans votre messagerie</h2>
+      <p>Sélectionne une conversation pour commencer à discuter</p>
+    </div>
+
+  </div>
+
+</div>

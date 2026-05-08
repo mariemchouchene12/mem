@@ -1,0 +1,82 @@
+<app-sidebar></app-sidebar>
+
+<div class="cr-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Demandes de changement</h2>
+      <p>Validation des demandes de changement</p>
+    </div>
+
+    <div class="header-badge">
+      {{ changeRequests.length }} demande(s)
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMsg" class="error-box">
+    {{ errorMsg }}
+  </div>
+
+  <!-- Cards -->
+  <div class="cr-grid">
+
+    <div class="cr-card" *ngFor="let cr of changeRequests">
+
+      <!-- Top -->
+      <div class="cr-top">
+       <div class="title-wrap">
+  <h3>{{ cr.title }}</h3>
+
+  <div class="badges-row">
+    <span class="project-badge">
+      Projet :{{ cr.phase?.projet?.nomProjet }}
+    </span>
+
+    <span class="phase-badge">
+      {{ cr.phase?.phaseModele?.nomPhase }}
+    </span>
+  </div>
+</div>
+        <span class="status-badge" [ngClass]="cr.status">
+          {{ cr.status }}
+        </span>
+      </div>
+
+      <!-- Description -->
+      <p class="cr-description">
+        {{ cr.description }}
+      </p>
+
+      <!-- Info -->
+      <div class="cr-info">
+        <div class="info-item full">
+          <span class="label">Demandé par</span>
+          <span class="value">{{ cr.requestedBy?.nom }}</span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="cr-footer">
+
+        <ng-container *ngIf="cr.status === 'EN_ATTENTE'">
+          <button class="btn approve" (click)="approve(cr.id)">
+            ✔ Approuver
+          </button>
+
+          <button class="btn reject" (click)="reject(cr.id)">
+            ✖ Refuser
+          </button>
+        </ng-container>
+
+        <div *ngIf="cr.status !== 'EN_ATTENTE'" class="done-box">
+          ✔ Demande traitée
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>

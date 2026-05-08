@@ -1,0 +1,147 @@
+<div class="page">
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">
+      <div class="logo-icon">∞</div>
+      <span>PLMconnect</span>
+    </div>
+
+    <nav class="nav-links">
+      <a class="active">Accueil</a>
+     
+      <a>À propos</a>
+      <a>Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+   
+      <button class="btn-outline">Se deconnecter</button>
+        <button class="icon-btn" (click)="goToProfile()" title="Mon compte">
+              👤
+</button>
+ 
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="overlay"></div>
+
+    <div class="hero-content">
+      <div class="hero-left">
+   <h1>
+  Bienvenue sur PLMConnect,<br />
+  <!-- gérez vos projets<br />
+  <span>simplement et efficacement.</span> -->
+</h1>
+
+<p>
+  PLMConnect est une plateforme intelligente qui centralise vos projets,
+  automatise vos échanges et améliore la collaboration entre équipes et ERP,
+  pour une productivité optimale au quotidien.
+</p>
+
+        <div class="hero-buttons">
+          <button class="btn-primary big">Découvrir la plateforme</button>
+          <button class="btn-outline big">Voir la démo</button>
+        </div>
+      </div>
+
+      
+    </div>
+  </section>
+
+  <!-- Features -->
+  <!-- Features -->
+<section class="features">
+
+  <div class="feature-card">
+    <div class="feature-icon">👥</div>
+    <div>
+      <h4>Collaboration</h4>
+      <p>en temps réel</p>
+    </div>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-icon">📁</div>
+    <div>
+      <h4>Gestion de projets</h4>
+      <p>centralisée</p>
+    </div>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-icon">🛡️</div>
+    <div>
+      <h4>Sécurité</h4>
+      <p>et confidentialité</p>
+    </div>
+  </div>
+
+  <div class="feature-card">
+    <div class="feature-icon">📊</div>
+    <div>
+      <h4>Suivi et reporting</h4>
+      <p>avancés</p>
+    </div>
+  </div>
+
+</section>
+
+  <!-- Projects -->
+<section class="projects">
+
+  <div class="projects-header">
+    <div>
+      <h2>Projets récents</h2>
+      <p class="subtitle">Suivi des derniers projets</p>
+    </div>
+
+    
+  </div>
+
+  @if (projets | async; as projetsList) {
+
+    @if (projetsList.length > 0) {
+
+     <div class="cards-grid">
+
+  @for (p of projetsList; track p.idProjet) {
+
+    <div class="project-card">
+
+      <div class="card-top">
+        <div class="project-name">{{ p.nomProjet }}</div>
+
+        <span class="status" [ngClass]="p.statut?.toLowerCase()">
+          {{ p.statut }}
+        </span>
+      </div>
+
+      <p class="desc">{{ p.description }}</p>
+
+      <div class="meta">
+        <div><span>👤</span> {{ p.clientNom }} {{ p.clientPrenom }}</div>
+        <div><span>📅</span> {{ p.dateCreation | date:'dd/MM/yyyy' }}</div>
+        <div><span>📁</span> {{ p.typeProjetLibelle || '-' }}</div>
+      </div>
+
+     <button class="btn-view" (click)="goToDetail(p.idProjet)">
+  Voir détail
+</button>
+
+    </div>
+
+  }
+
+</div>
+
+    } @else {
+      <div class="empty">Aucun projet disponible</div>
+    }
+
+  }
+
+</section>
+</div>

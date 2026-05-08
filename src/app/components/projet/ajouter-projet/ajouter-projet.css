@@ -1,0 +1,206 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@500&display=swap');
+
+/* ================= PAGE ================= */
+.page {
+  padding: 30px;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #eef4ff, #f8fbff);
+  margin-left: 260px;
+  margin-top: 60px;
+  font-family: "DM Sans", sans-serif;
+}
+
+/* ================= TOPBAR ================= */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.page-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #9aa0a6;
+  text-transform: uppercase;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111;
+}
+
+/* ================= FORM CARD ================= */
+.form-shell {
+  background: white;
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+/* ================= SECTIONS ================= */
+.section {
+  margin-bottom: 25px;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ================= GRID ================= */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.full {
+  grid-column: span 2;
+}
+
+/* ================= FIELDS ================= */
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 6px;
+}
+
+input, select, textarea {
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  outline: none;
+  font-size: 14px;
+  background: #fff;
+  transition: all 0.2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #2f5bea;
+  box-shadow: 0 0 0 4px rgba(47,91,234,0.12);
+}
+
+/* ================= DIVIDER ================= */
+.divider {
+  height: 1px;
+  background: #eee;
+  margin: 20px 0;
+}
+
+/* ================= BUTTON SYSTEM ================= */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+/* BASE BUTTON */
+.btn {
+  border: none;
+  cursor: pointer;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* hover shine effect */
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
+  transition: 0.5s;
+}
+
+.btn:hover::after {
+  left: 100%;
+}
+
+/* ================= CREATE PROJECT (PRIMARY) ================= */
+.btn-primary {
+   background: #bdd1f7;
+  color: #2f5bea;
+  box-shadow: 0 8px 20px rgba(47, 91, 234, 0.25);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(47, 91, 234, 0.35);
+}
+
+/* ================= CANCEL (same profile style) ================= */
+.btn-cancel {
+  background: rgba(200, 90, 80, 0.10);
+  color: #b84c42;
+  border: 1px solid rgba(200, 90, 80, 0.25);
+}
+
+.btn-cancel:hover {
+  background: rgba(200, 90, 80, 0.18);
+  transform: translateY(-2px);
+}
+
+/* ================= RETOUR BUTTON (NEW CLEAN STYLE) ================= */
+.btn-back {
+  background: #eef4ff;
+  color: #2f5bea;
+  border: 1px solid #dbe7ff;
+  box-shadow: 0 6px 16px rgba(47, 91, 234, 0.10);
+}
+
+.btn-back:hover {
+  background: #2f5bea;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(47, 91, 234, 0.25);
+}
+
+/* ================= ACTIVE CLICK ================= */
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px) {
+  .page {
+    margin-left: 0;
+    padding: 16px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full {
+    grid-column: span 1;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

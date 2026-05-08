@@ -1,0 +1,71 @@
+
+
+
+  <app-sidebar></app-sidebar>
+<div class="container mt-4">
+
+  <h2 class="title">Types de Projet</h2>
+<div class="top-actions">
+  <button class="btn-add" (click)="goToTypesProjetPage()">
+    <span class="icon">＋</span>
+    Nouveau Type Projet
+  </button>
+</div>
+  <!-- loading -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement des types de projet...</p>
+  </div>
+
+  <!-- empty -->
+  <div *ngIf="!loading && typesProjet.length === 0" class="empty">
+    Aucun type de projet trouvé
+  </div>
+
+  <!-- table -->
+  <div class="table-container" *ngIf="!loading && typesProjet.length > 0">
+
+    <table class="modern-table">
+
+      <thead>
+        <tr>
+          <!-- <th>ID</th> -->
+          <th>Libellé</th>
+          <th>Phases</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let tp of typesProjet">
+
+          <!-- <td>#{{ tp.idTypeProjet }}</td> -->
+
+          <td class="libelle">
+            {{ tp.libelle }}
+          </td>
+
+          <td>
+            <span class="badge">
+              {{ tp.phasesModele?.length || 0 }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              class="btn-table"
+              (click)="goToDetail(tp.idTypeProjet)">
+              Gérer
+            </button>
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

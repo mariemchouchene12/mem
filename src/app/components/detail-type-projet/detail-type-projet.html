@@ -1,0 +1,156 @@
+
+<app-sidebar></app-sidebar>
+
+<div class="container">
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="loading-box">
+    <div class="spinner"></div>
+    <p>Chargement du projet...</p>
+  </div>
+
+  <!-- CONTENT -->
+  <div *ngIf="!loading && typeProjet as tp">
+
+    <!-- HEADER -->
+    <div class="header-card">
+      <h2 class="title-projet">{{ tp.libelle }}</h2>
+
+      <button class="btn-back" (click)="goBack()">
+        ← Liste des types
+      </button>
+    </div>
+
+    <!-- GRID -->
+    <div class="grid">
+
+      <!-- ADD PHASE -->
+      <div class="card">
+        <h3>➕ Ajouter Phase</h3>
+
+        <input class="input"
+          placeholder="Nom phase"
+          [(ngModel)]="newPhase.nomPhase"
+          name="nomPhase">
+
+        <input type="number"
+          class="input"
+          placeholder="Ordre"
+          [(ngModel)]="newPhase.ordre"
+          name="ordre">
+
+        <button class="btn primary"
+                (click)="addPhase()"
+                [disabled]="!newPhase.nomPhase || !newPhase.ordre">
+          Ajouter
+        </button>
+
+      </div>
+
+      <!-- ADD DOCUMENT -->
+      <div class="card">
+        <h3>📄 Ajouter Document</h3>
+
+        <select class="input"
+                [(ngModel)]="selectedPhaseId"
+                name="selectedPhase"
+                (ngModelChange)="selectedPhaseId = $event">
+
+          <option [ngValue]="null">Choisir phase</option>
+
+          <option *ngFor="let p of tp.phasesModele"
+                  [ngValue]="p.idPhase">
+            {{ p.nomPhase }}
+          </option>
+
+        </select>
+
+        <input class="input"
+          placeholder="Nom document"
+          [(ngModel)]="newDocument"
+          name="newDocument">
+
+        <button class="btn primary"
+                (click)="addDocument()"
+                [disabled]="!selectedPhaseId || !newDocument?.trim()">
+          Ajouter
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- PHASES -->
+    <div class="phases">
+
+      <h3 class="section-title">📌 Phases du projet</h3>
+
+      <!-- STEPPER -->
+ <div class="stepper-wrap">
+  <ng-container *ngFor="let group of groupedPhases; let last = last">
+
+    <div class="phase-simple" *ngIf="group.length === 1">
+      <div class="phase-circle">{{ group[0].ordre }}</div>
+      <div class="phase-label">{{ group[0].nomPhase }}</div>
+    </div>
+
+    <div style="position:relative;display:flex;flex-direction:column;gap:6px;" *ngIf="group.length > 1">
+      <div class="parallel-label">Parallèle</div>
+      <div class="parallel-block">
+        <div class="parallel-bracket"></div>
+        <div class="parallel-bracket-right"></div>
+        <div class="phase-parallel-item" *ngFor="let p of group">
+          <div class="phase-circle">{{ p.ordre }}</div>
+          <div class="phase-label">{{ p.nomPhase }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-sep" *ngIf="!last">
+      <div class="arrow-line"></div>
+      <div class="arrow-head"></div>
+    </div>
+
+  </ng-container>
+</div>
+      <!-- LIST PHASES -->
+      <div *ngFor="let p of tp.phasesModele; let i = index"
+           class="phase-card">
+
+        <div class="phase-header">
+          <h4>{{ p.nomPhase }}</h4>
+          <span class="order">#{{ p.ordre }}</span>
+        </div>
+
+        <!-- DOCUMENTS -->
+        <div class="docs">
+          <p class="docs-title">Documents :</p>
+
+          <ul>
+            <li *ngFor="let d of p.documentsModele">
+
+              <span>📄 {{ d.nomDocument }}</span>
+
+              <button class="btn-delete-doc"
+                      (click)="supprimerDocumentModele(i, d)">
+                🗑
+              </button>
+
+            </li>
+          </ul>
+        </div>
+
+        <!-- DELETE PHASE -->
+        <div class="actions">
+          <button class="btn-delete"
+                  (click)="supprimerPhase(i)">
+            Supprimer
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>

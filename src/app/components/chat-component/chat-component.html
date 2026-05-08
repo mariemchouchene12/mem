@@ -1,0 +1,77 @@
+<div class="chat-container">
+
+  <!-- HEADER -->
+  <div class="chat-header">
+    <div class="header-left">
+      <div class="header-avatar">
+        {{ receiverName ? receiverName[0].toUpperCase() : '?' }}
+      </div>
+
+      <div class="header-info">
+        <div class="header-name">{{ receiverName }}</div>
+        <div class="header-status">
+          <span class="status-dot"></span>
+          En ligne
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="chat-messages">
+
+    <div *ngIf="messages.length === 0" class="no-messages">
+      <div class="empty-icon">💬</div>
+      <p>Aucun message</p>
+      <span>Commence la conversation</span>
+    </div>
+
+    <div *ngFor="let msg of messages"
+         class="message-row"
+         [class.sent]="isMine(msg)"
+         [class.received]="!isMine(msg)">
+
+      <div class="bubble">
+
+        <span *ngIf="msg.type === 'TEXT'">
+          {{ msg.content }}
+        </span>
+
+        <div *ngIf="msg.type === 'AUDIO'" class="audio-wrapper">
+          <audio controls>
+            <source [src]="baseUrl + msg.audioPath" type="audio/webm" />
+          </audio>
+        </div>
+
+      </div>
+    </div>
+
+    <div #messagesEnd></div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="chat-input">
+
+    <input
+      type="text"
+      placeholder="Écrire un message..."
+      [(ngModel)]="newMessage"
+      (keyup.enter)="sendText()" />
+
+    <button class="send-btn" (click)="sendText()">➤</button>
+
+    <button
+      class="mic-btn"
+      [class.recording]="isRecording"
+      (pointerdown)="startRecording()"
+      (pointerup)="stopRecording()"
+      (pointercancel)="stopRecording()"
+      (pointerleave)="stopRecording()">
+
+      {{ isRecording ? '⏹' : '🎙' }}
+
+    </button>
+
+  </div>
+
+</div>

@@ -1,0 +1,32 @@
+
+
+  <app-sidebar></app-sidebar>
+<div class="container">
+  <h2>Ajouter Type de Projet</h2>
+
+  <div class="form-group">
+    <label>Libellé</label>
+    <input type="text" [(ngModel)]="libelle" class="form-control" />
+  </div>
+
+  <h3>Phases</h3>
+
+  <div *ngFor="let phase of phases; let i = index" class="phase-item">
+    <input type="text" [(ngModel)]="phase.nomPhase" placeholder="Nom phase" class="form-control mb-1" />
+    <input type="number" [(ngModel)]="phase.ordre" placeholder="Ordre" class="form-control mb-1" />
+    <!-- <input type="number" [(ngModel)]="phase.groupe" placeholder="Groupe" class="form-control mb-1" /> -->
+
+    <h4>Documents</h4>
+    <div *ngFor="let doc of phase.documentsModele; let j = index" class="doc-item">
+      <input type="text" [(ngModel)]="doc.nomDocument" placeholder="Nom document" class="form-control mb-1" />
+      <button (click)="supprimerDocument(i, j)" class="btn btn-danger btn-sm">Supprimer document</button>
+    </div>
+
+    <button (click)="ajouterDocument(i)" class="btn btn-secondary btn-sm mb-2">+ Ajouter document</button>
+    <button (click)="supprimerPhase(i)" class="btn btn-danger mb-3">Supprimer phase</button>
+    <hr />
+  </div>
+
+  <button (click)="ajouterPhase()" class="btn btn-secondary mb-3">+ Ajouter phase</button>
+  <button (click)="submit()" class="btn btn-primary">Enregistrer</button>
+</div>

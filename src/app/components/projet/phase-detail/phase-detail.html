@@ -1,0 +1,408 @@
+<app-sidebar></app-sidebar>
+
+<div class="detail-container">
+
+  <!-- ========== BANNIÈRE BLOCAGE CR ========== -->
+  <div *ngIf="isProjectBlocked" class="alert-block">
+    <div class="alert-block-icon">🔒</div>
+    <div class="alert-block-text">
+      <strong>Projet bloqué</strong>
+      Une Change Request est en attente de validation par l'administrateur ou le planificateur.
+      Toutes les phases sont désactivées jusqu'à décision.
+    </div>
+  </div>
+
+  <!-- ========== ERREUR ========== -->
+  <div *ngIf="errorMsg" class="alert error">
+    {{ errorMsg }}
+  </div>
+
+  <!-- ========== TOP BAR ========== -->
+  <div class="page-top">
+    <div class="crumbs">
+      <span class="crumb">Projets</span>
+      <span class="sep">›</span>
+      <span class="crumb active">Détail Phase</span>
+    </div>
+    <button class="btn light" (click)="backToProjet()">
+      ⬅ Retour Projet
+    </button>
+  </div>
+
+  <!-- ========== PHASES NAVIGATION ========== -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3 class="card-title">Phases</h3>
+        <div class="card-sub">
+          <ng-container *ngIf="phases$ | async as phases">
+            {{ phases.length }} phase(s)
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="phases$ | async as phases">
+
+      <div *ngIf="phases.length === 0" class="empty">
+        Aucune phase trouvée
+      </div>
+
+      <div *ngIf="phases.length > 0" class="phases-grid">
+
+        <button
+          type="button"
+          class="phase-chip"
+          *ngFor="let ph of phases; let i = index; trackBy: trackByPhaseId"
+          [class.active]="isActive(ph)"
+          [class.blocked]="isProjectBlocked"
+          [disabled]="isProjectBlocked"
+          (click)="goToPhase(ph)">
+
+          <div class="chip-left">
+            <span class="chip-index">{{ ph.ordre }}</span>
+          </div>
+
+          <div class="chip-main">
+            <div class="chip-name">{{ ph.nomPhase }}</div>
+            <div class="chip-meta">{{ phaseLabel(ph.statut) }}</div>
+          </div>
+
+          <!-- Icône cadenas si projet bloqué, sinon badge statut -->
+          <span *ngIf="isProjectBlocked" class="chip-lock" title="Phase bloquée — CR en attente">🔒</span>
+          <span *ngIf="!isProjectBlocked" class="chip-badge" [ngClass]="phaseBadgeClass(ph.statut)"></span>
+
+        </button>
+
+      </div>
+
+    </ng-container>
+  </div>
+
+  <!-- ========== DETAIL PHASE ========== -->
+  <ng-container *ngIf="selectedPhase$ | async as sp; else notFound">
+
+    <div class="card phase-detail-card" [class.card-blocked]="isProjectBlocked">
+
+      <div class="phase-detail-head">
+        <div>
+          <div class="phase-title">
+            <span class="phase-num">{{ sp.ordre }}</span>
+            <span>{{ sp.nomPhase }}</span>
+            <!-- Badge bloqué à côté du nom de la phase -->
+            <span *ngIf="isProjectBlocked" class="badge-blocked">CR EN ATTENTE</span>
+          </div>
+
+          <div class="phase-sub">
+            Statut :
+            <span class="status-pill" [ngClass]="phaseBadgeClass(sp.statut)">
+              {{ phaseLabel(sp.statut) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="phase-actions">
+          <!-- Bouton "Terminer" masqué si projet bloqué -->
+          <button
+            class="btn primary"
+            *ngIf="sp.statut === 'en_cours' && canTerminatePhase && !isProjectBlocked"
+            (click)="terminerPhase()">
+            ✔ Terminer cette phase
+          </button>
+
+          <!-- Message explicatif si bloqué et que l'utilisateur aurait pu terminer -->
+          <span
+            *ngIf="sp.statut === 'en_cours' && canTerminatePhase && isProjectBlocked"
+            class="blocked-hint">
+            🔒 Terminer la phase indisponible — CR en attente
+          </span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- ========== ONGLETS ========== -->
+      <div class="phase-navbar">
+        <button
+          class="nav-btn"
+          [class.active]="activeTab === 'documents'"
+          (click)="activeTab = 'documents'">
+          Documents
+        </button>
+
+        <button
+          class="nav-btn"
+          [class.active]="activeTab === 'taches'"
+          (click)="activeTab = 'taches'">
+          Tâches
+        </button>
+
+        <button
+          class="nav-btn"
+          [class.active]="activeTab === 'actions'"
+          (click)="activeTab = 'actions'">
+          Change Request
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- ========== CONTENU ONGLETS ========== -->
+      <div class="phase-content">
+
+        <!-- Documents -->
+        <!-- Documents -->
+<!-- Documents -->
+<ng-container *ngIf="activeTab === 'documents'">
+  <app-document
+    [phaseId]="sp.idPhase"
+    [isBlocked]="isProjectBlocked"
+    (documentAdded)="onDocumentAdded()">
+  </app-document>
+</ng-container>
+
+<!-- Tâches -->
+<ng-container *ngIf="activeTab === 'taches'">
+  <app-tache-component
+    [phaseId]="sp.idPhase"
+    [isBlocked]="isProjectBlocked">
+  </app-tache-component>
+</ng-container>
+
+        <!-- Change Request -->
+        <ng-container *ngIf="activeTab === 'actions'">
+
+          <!-- Formulaire CR : affiché seulement si pas déjà bloqué -->
+          <div class="cr-form" *ngIf="!isProjectBlocked">
+            <h3>Créer une Change Request</h3>
+            <p class="cr-info">
+              ⚠️ L'envoi d'une Change Request bloquera toutes les phases du projet jusqu'à validation.
+            </p>
+
+            <input
+              type="text"
+              placeholder="Titre"
+              [(ngModel)]="cr.title"
+            />
+
+            <textarea
+              rows="5"
+              placeholder="Description"
+              [(ngModel)]="cr.description">
+            </textarea>
+
+            <button
+              class="btn primary"
+              [disabled]="!cr.title || !cr.description"
+              (click)="submitCR()">
+              Envoyer Change Request
+            </button>
+          </div>
+
+          <!-- Message si CR déjà en attente -->
+          <div class="cr-pending-info" *ngIf="isProjectBlocked">
+            <div class="cr-pending-icon">⏳</div>
+            <h4>Change Request en attente</h4>
+            <p>
+              Une Change Request a déjà été soumise pour ce projet.
+              Elle est en cours d'examen par l'administrateur ou le planificateur.
+              Toutes les actions sont désactivées jusqu'à leur décision.
+            </p>
+          </div>
+
+        </ng-container>
+
+      </div>
+
+    </div>
+  </ng-container>
+
+  <ng-template #notFound>
+    <div class="card">
+      <div class="empty">Phase introuvable</div>
+    </div>
+  </ng-template>
+
+</div>
+<!-- 
+<app-sidebar></app-sidebar>
+
+<div class="detail-container">
+
+
+  <div *ngIf="errorMsg" class="alert error">
+    {{ errorMsg }}
+  </div>
+
+  <div class="page-top">
+    <div class="crumbs">
+      <span class="crumb">Projets</span>
+      <span class="sep">›</span>
+      <span class="crumb active">Détail Phase</span>
+    </div>
+
+    <button class="btn light" (click)="backToProjet()">
+      ⬅ Retour Projet
+    </button>
+  </div>
+
+
+  <div class="card">
+
+    <div class="card-head">
+      <div>
+        <h3 class="card-title">Phases</h3>
+        <div class="card-sub">
+          <ng-container *ngIf="phases$ | async as phases">
+            {{ phases.length }} phase(s)
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="phases$ | async as phases">
+
+
+      <div *ngIf="phases.length === 0" class="empty">
+        Aucune phase trouvée
+      </div>
+
+      <div *ngIf="phases.length > 0" class="phases-grid">
+
+        <button
+  type="button"
+  class="phase-chip"
+  *ngFor="let ph of phases; let i = index; trackBy: trackByPhaseId"
+  [class.active]="isActive(ph)"
+
+  (click)="goToPhase(ph)">
+
+  <div class="chip-left">
+    <span class="chip-index">{{ ph.ordre }}</span>
+  </div>
+
+  <div class="chip-main">
+    <div class="chip-name">{{ ph.nomPhase }}</div>
+    <div class="chip-meta">{{ phaseLabel(ph.statut) }}</div>
+  </div>
+
+  <span class="chip-badge" [ngClass]="phaseBadgeClass(ph.statut)"></span>
+
+</button>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+  <ng-container *ngIf="selectedPhase$ | async as sp; else notFound">
+
+    <div class="card phase-detail-card">
+
+
+      <div class="phase-detail-head">
+        <div>
+          <div class="phase-title">
+            <span class="phase-num">{{ sp.ordre }}</span>
+            <span>{{ sp.nomPhase }}</span>
+          </div>
+
+          <div class="phase-sub">
+            Statut :
+            <span class="status-pill" [ngClass]="phaseBadgeClass(sp.statut)">
+              {{ phaseLabel(sp.statut) }}
+            </span>
+          </div>
+        </div>
+
+   
+        <div class="phase-actions">
+          <button
+            class="btn primary"
+            *ngIf="sp.statut === 'en_cours' && canTerminatePhase"
+            (click)="terminerPhase()">
+            ✔ Terminer cette phase
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+  
+      <div class="phase-navbar">
+        <button
+          class="nav-btn"
+          [class.active]="activeTab === 'documents'"
+          (click)="activeTab = 'documents'">
+          Documents
+        </button>
+
+        <button
+          class="nav-btn"
+          [class.active]="activeTab === 'taches'"
+          (click)="activeTab = 'taches'">
+          Tâches
+        </button>
+
+       <button class="nav-btn" [class.active]="activeTab === 'actions'" (click)="activeTab = 'actions'">
+    Change Request
+  </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="phase-content">
+
+
+        <ng-container *ngIf="activeTab === 'documents'">
+          <app-document
+            [phaseId]="sp.idPhase"
+            (documentAdded)="onDocumentAdded()">
+          </app-document>
+        </ng-container>
+
+  
+        <ng-container *ngIf="activeTab === 'taches'">
+          <app-tache-component [phaseId]="sp.idPhase"></app-tache-component>
+        </ng-container>
+
+   
+       <ng-container *ngIf="activeTab === 'actions'">
+  <div class="cr-form">
+    <h3>Créer Change Request</h3>
+
+    <input
+      type="text"
+      placeholder="Titre"
+      [(ngModel)]="cr.title"
+    />
+
+    <textarea
+      rows="5"
+      placeholder="Description"
+      [(ngModel)]="cr.description">
+    </textarea>
+
+ 
+    <button class="btn primary" (click)="submitCR()">
+      Envoyer Change Request
+    </button>
+  </div>
+</ng-container>
+
+      </div>
+
+    </div>
+  </ng-container>
+
+
+  <ng-template #notFound>
+    <div class="card">
+      <div class="empty">
+        Phase introuvable
+      </div>
+    </div>
+  </ng-template>
+
+</div> -->

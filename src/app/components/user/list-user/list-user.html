@@ -1,0 +1,83 @@
+
+<app-sidebar></app-sidebar>
+
+<div class="page">
+
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+      <h2>Liste des utilisateurs</h2>
+      <span class="count">{{ users.length }} utilisateurs</span>
+    </div>
+
+    <!-- ERROR -->
+    <div *ngIf="errorMessage" class="error">
+      {{ errorMessage }}
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card" *ngIf="users && users.length > 0; else noData">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Email</th>
+            <th>Téléphone</th>
+            <th>Rôle</th>
+            <th class="center">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let user of users">
+
+            <td class="name">
+              <div class="avatar">
+                {{ user.nom.charAt(0) }}
+              </div>
+              {{ user.nom }}
+            </td>
+
+            <td>{{ user.prenom }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.telephone || '-' }}</td>
+
+            <td>
+              <span class="badge" [ngClass]="user.role">
+                {{ user.role }}
+              </span>
+            </td>
+
+            <td class="actions">
+
+              <!-- 👁️ -->
+              <button class="btn view" (click)="goToDetail(user.id)">
+                👁
+              </button>
+
+              <!-- 🗑 -->
+              <button class="btn delete" (click)="deleteUser(user.id)">
+                🗑
+              </button>
+
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <!-- EMPTY -->
+    <ng-template #noData>
+      <div class="empty">
+        Aucun utilisateur trouvé
+      </div>
+    </ng-template>
+
+  </div>
+
+</div>

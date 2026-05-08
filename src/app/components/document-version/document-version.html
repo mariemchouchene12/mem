@@ -1,0 +1,202 @@
+<div class="version-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h2>Versions du document</h2>
+      <p class="subtitle">Gestion des versions et historique</p>
+    </div>
+
+    <button
+  *ngIf="isBE() && canAddVersion"
+  class="btn btn-primary"
+  (click)="openUploadModal()">
+  + Ajouter nouvelle version
+</button>
+  </div>
+
+  <!-- ALERTS -->
+  <div *ngIf="errorMsg" class="alert alert-error">
+    {{ errorMsg }}
+  </div>
+
+  <div *ngIf="successMsg" class="alert alert-success">
+    {{ successMsg }}
+  </div>
+
+  <!-- LIST -->
+  <div class="panel">
+    <h3>Liste des versions</h3>
+
+    <div *ngIf="loading">Chargement...</div>
+
+    <table *ngIf="!loading && versions.length > 0" class="version-table">
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Statut</th>
+          <th>Date</th>
+          <th>Uploader</th>
+          <th>Commentaire</th>
+          <th>Validation</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let v of versions; trackBy: trackByVersionId">
+          <td>V{{ v.numeroVersion }}</td>
+
+          <td>
+            <span [ngClass]="getStatusClass(v.statut)">
+              {{ v.statut }}
+            </span>
+          </td>
+
+          <td>{{ v.dateUpload | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ v.uploader }}</td>
+          <td>{{ v.commentaireChangement || '-' }}</td>
+          <td>{{ v.dateValidation ? (v.dateValidation | date:'dd/MM/yyyy HH:mm') : '-' }}</td>
+
+          <td>
+            <button (click)="downloadVersion(v)">
+              Télécharger
+            </button>
+
+            <ng-container *ngIf="isPlanificateur()">
+
+              <button
+                *ngIf="v.statut !== 'VALIDE'"
+                (click)="validateVersion(v)">
+                Valider
+              </button>
+
+              <button
+                *ngIf="v.statut !== 'ARCHIVE'"
+                (click)="archiveVersion(v)">
+                Archiver
+              </button>
+
+              <button
+                *ngIf="v.statut !== 'REFUSE'"
+                (click)="refuseVersion(v)">
+                Refuser
+              </button>
+
+              <button
+      class="btn-delete"
+      (click)="deleteVersion(v)">
+      Supprimer
+    </button>
+
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="!loading && versions.length === 0">
+      Aucune version disponible
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <!-- HISTORY -->
+<!-- HISTORY -->
+<div class="panel history-panel">
+
+  <div class="history-title">
+    <h3>📜 Historique des actions</h3>
+    <span class="history-count">{{ history.length }} actions</span>
+  </div>
+
+  <div *ngIf="history.length === 0" class="history-empty">
+    🕘 Aucun historique disponible
+  </div>
+
+  <div class="history-feed" *ngIf="history.length > 0">
+
+    <div class="history-card"
+         *ngFor="let h of history; trackBy: trackByHistoryId">
+
+      <!-- LEFT ICON -->
+      <div class="history-icon" [ngClass]="{
+        'add': h.action === 'ADD_VERSION',
+        'validate': h.action === 'VALIDATE_VERSION',
+        'archive': h.action === 'ARCHIVE_VERSION',
+        'refuse': h.action === 'REFUSE_VERSION',
+        'delete': h.action === 'DELETE_VERSION'
+      }">
+
+        <span *ngIf="h.action === 'ADD_VERSION'">➕</span>
+        <span *ngIf="h.action === 'VALIDATE_VERSION'">✅</span>
+        <span *ngIf="h.action === 'ARCHIVE_VERSION'">📦</span>
+        <span *ngIf="h.action === 'REFUSE_VERSION'">❌</span>
+        <span *ngIf="h.action === 'DELETE_VERSION'">🗑️</span>
+
+      </div>
+
+      <!-- CONTENT -->
+      <div class="history-content">
+
+        <div class="history-top">
+
+          <div class="user-info">
+            <div class="avatar">
+              {{ h.actionBy?.charAt(0) }}
+            </div>
+
+            <div>
+              <div class="name">{{ h.actionBy }}</div>
+              <div class="date">
+                {{ h.actionDate | date:'dd/MM/yyyy HH:mm' }}
+              </div>
+            </div>
+          </div>
+
+          <span class="badge"
+                [ngClass]="{
+                  'b-add': h.action === 'ADD_VERSION',
+                  'b-valid': h.action === 'VALIDATE_VERSION',
+                  'b-arch': h.action === 'ARCHIVE_VERSION',
+                  'b-refuse': h.action === 'REFUSE_VERSION',
+                  'b-del': h.action === 'DELETE_VERSION'
+                }">
+            {{ h.action }}
+          </span>
+
+        </div>
+
+        <div class="desc">
+          {{ h.details }}
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+  <!-- UPLOAD MODAL -->
+  <div class="modal-backdrop" *ngIf="showUploadModal">
+    <div class="modal">
+      <h3>Ajouter nouvelle version</h3>
+
+      <input type="file" (change)="onFileSelected($event)" />
+
+      <textarea
+        [(ngModel)]="commentaire"
+        placeholder="Commentaire de changement">
+      </textarea>
+
+      <button (click)="uploadVersion()" [disabled]="uploading">
+        {{ uploading ? 'Ajout...' : 'Ajouter' }}
+      </button>
+
+      <button (click)="closeUploadModal()" [disabled]="uploading">
+        Annuler
+      </button>
+    </div>
+  </div>
+
+</div>

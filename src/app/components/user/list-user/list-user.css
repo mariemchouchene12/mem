@@ -1,0 +1,156 @@
+.page {
+  margin-left: 265px;
+  padding: 30px;
+  background: #f4f7fb;
+  min-height: 100vh;
+  margin-top: 60px;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+h2 {
+  font-size: 28px;
+  color: #2c3e50;
+}
+
+.count {
+  background: #e3ecff;
+  color: #2f5bea;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+/* CARD */
+.table-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+/* TABLE */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* HEADER */
+thead {
+  background: #f1f4f9;
+}
+
+th {
+  padding: 15px;
+  font-size: 13px;
+  color: #555;
+  text-transform: uppercase;
+}
+
+/* ROW */
+td {
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+tbody tr:hover {
+  background: #f9fbff;
+}
+
+/* NAME + AVATAR */
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 35px;
+  height: 35px;
+  background: #4b6cb7;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+/* ROLE BADGE */
+.badge {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge.ADMIN {
+  background: #ffe5e5;
+  color: #c0392b;
+}
+
+.badge.USER {
+  background: #e8f8f5;
+  color: #16a085;
+}
+
+/* ACTIONS */
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* BUTTONS */
+.btn {
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+/* VIEW */
+.btn.view {
+  background: #ecf5ff;
+  color: #3498db;
+}
+
+.btn.view:hover {
+  background: #3498db;
+  color: white;
+}
+
+/* DELETE */
+.btn.delete {
+  background: #fceaea;
+  color: #e74c3c;
+}
+
+.btn.delete:hover {
+  background: #e74c3c;
+  color: white;
+}
+
+/* EMPTY */
+.empty {
+  text-align: center;
+  padding: 50px;
+  color: #999;
+}
+
+/* ERROR */
+.error {
+  background: #ffe5e5;
+  color: #c0392b;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}

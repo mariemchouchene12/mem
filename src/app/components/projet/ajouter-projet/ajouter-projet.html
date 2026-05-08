@@ -1,0 +1,111 @@
+<app-sidebar></app-sidebar>
+
+<div class="page">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+
+    <div class="topbar-left">
+
+      <div class="page-title">
+        ✨ Nouveau projet
+      </div>
+
+     
+    </div>
+
+    <div class="actions">
+
+      <!-- RETOUR -->
+      <button class="btn btn-back" (click)="goBack()">
+        ↩ Retour
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- FORM -->
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-shell">
+
+    <!-- ================= PROJET ================= -->
+    <div class="section">
+
+      <div class="section-title">
+        📌 Informations projet
+      </div>
+
+      <div class="grid">
+
+        <div class="field">
+          <label>🏷 Nom projet</label>
+          <input formControlName="nomProjet" placeholder="Nom du projet">
+        </div>
+
+        <div class="field">
+          <label>⚙️ Type projet</label>
+          <select formControlName="idTypeProjet">
+            <option [ngValue]="0">Sélectionner</option>
+            <option *ngFor="let t of typesProjet$ | async" [ngValue]="t.idTypeProjet">
+              {{ t.libelle }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label>📝 Description</label>
+          <textarea rows="4"
+            formControlName="description"
+            placeholder="Décrire le projet...">
+          </textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ================= CLIENT ================= -->
+    <div class="section">
+
+      <div class="section-title">
+        👤 Informations client
+      </div>
+
+      <div class="grid">
+
+        <div class="field">
+          <label>👤 Nom</label>
+          <input formControlName="nomClient">
+        </div>
+
+        <div class="field">
+          <label>👤 Prénom</label>
+          <input formControlName="prenomClient">
+        </div>
+
+        <div class="field">
+          <label>✉️ Email</label>
+          <input formControlName="emailClient">
+        </div>
+
+        <div class="field">
+          <label>📞 Téléphone</label>
+          <input formControlName="telephoneClient">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= ACTION ================= -->
+    <div class="actions">
+
+      <button type="submit" class="btn btn-primary" [disabled]="loading">
+        ➕ {{ loading ? 'Enregistrement...' : 'Créer projet' }}
+      </button>
+
+    </div>
+
+  </form>
+
+</div>

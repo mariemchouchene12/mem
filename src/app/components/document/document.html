@@ -1,0 +1,174 @@
+<div class="document-page">
+
+  <h2 class="page-title">📂 Gestion des documents</h2>
+
+  <!-- NAVBAR MODELE -->
+  <div class="doc-navbar-fixed" *ngIf="documentsModele.length > 0">
+    <div class="doc-navbar-title">
+      📌 Documents nécessaires pour cette phase
+    </div>
+    <div class="doc-tabs">
+      <span
+        class="doc-tab"
+        *ngFor="let doc of documentsModele; let i = index"
+        [class.active]="selectedDocIndex === i"
+        (click)="selectDocTab(i)">
+        📄 {{ doc.nom }}
+      </span>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div *ngIf="errorMsg" class="alert alert-error">⚠️ {{ errorMsg }}</div>
+  <div *ngIf="successMsg" class="alert alert-success">✅ {{ successMsg }}</div>
+
+  <!-- 🔒 BANNIÈRE BLOCAGE UPLOAD -->
+  <div *ngIf="isBlocked && isBureauEtude()" class="upload-blocked-banner">
+    🔒 Upload désactivé — une Change Request est en attente de validation.
+  </div>
+
+  <!-- FORMULAIRE UPLOAD : masqué si bloqué -->
+  <div class="form-card" *ngIf="isBureauEtude() && !isBlocked">
+    <div class="form-header">
+      <h3>➕ Nouveau document</h3>
+      <p>Document: {{ documentsModele[selectedDocIndex]?.nom }}</p>
+    </div>
+    <div class="form-body">
+      <div class="form-group">
+        <label>📁 Fichier</label>
+        <div class="file-box">
+          <input type="file" (change)="onFileSelected($event)" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>💬 Commentaire</label>
+        <textarea [(ngModel)]="commentaire" placeholder="Ajouter un commentaire..."></textarea>
+      </div>
+      <button class="btn btn-primary full-btn"
+              (click)="createDocument()"
+              [disabled]="uploading">
+        {{ uploading ? '⏳ Création...' : '🚀 Créer document' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ZONE TABLEAUX — toujours visible (liste documents) -->
+  <div *ngIf="isBureauEtude() || isPlanificateur() || isOtherUser()">
+
+    <!-- Tabs bureau étude -->
+    <div class="doc-tabs second-tabs" *ngIf="isBureauEtude()">
+      <span class="doc-tab"
+            [class.active]="selectedBureauTab === 'all'"
+            (click)="selectBureauTab('all')">
+        📁 Liste des documents
+      </span>
+      <span class="doc-tab"
+            [class.active]="selectedBureauTab === 'validated'"
+            (click)="selectBureauTab('validated')">
+        📊 Documents validés
+      </span>
+    </div>
+
+    <!-- LISTE DOCUMENTS -->
+    <div class="panel"
+         *ngIf="isPlanificateur() || (isBureauEtude() && selectedBureauTab === 'all')">
+      <h3>📁 Documents</h3>
+      <div *ngIf="!filteredDocuments?.length" class="empty-state">
+        Aucun document trouvé
+      </div>
+      <table class="doc-table" *ngIf="filteredDocuments.length > 0">
+        <thead>
+          <tr>
+            <th>Réf</th>
+            <th>Nom</th>
+            <th>Type</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of filteredDocuments">
+            <td>{{ doc.reference }}</td>
+            <td>{{ doc.nomDocument }}</td>
+            <td>{{ doc.type }}</td>
+            <td>
+              <div class="table-actions compact-actions">
+                <button class="icon-btn btn-version"
+                        (click)="selectDocument(doc.idDocument)"
+                        title="Voir les versions">
+                  <span class="icon">📑</span>
+                  <span class="label">Versions</span>
+                </button>
+                <button class="icon-btn btn-download"
+                        (click)="downloadDocument(doc)"
+                        title="Télécharger">
+                  <span class="icon">⬇</span>
+                  <span class="label">Télécharger</span>
+                </button>
+                <!-- Supprimer : désactivé si bloqué -->
+                <button *ngIf="isPlanificateur() && !isBlocked"
+                        class="icon-btn btn-delete"
+                        (click)="deleteDocument(doc.idDocument)"
+                        title="Supprimer">
+                  <span class="icon">🗑</span>
+                  <span class="label">Supprimer</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- DOCUMENTS VALIDÉS -->
+    <div class="panel"
+         *ngIf="(isBureauEtude() && selectedBureauTab === 'validated') || isOtherUser()">
+      <h3>📊 Documents validés</h3>
+      <div *ngIf="!validatedDocuments?.length" class="empty-state">
+        Aucun document validé
+      </div>
+      <table class="doc-table" *ngIf="validatedDocuments.length > 0">
+        <thead>
+          <tr>
+            <th>Réf</th>
+            <th>Nom</th>
+            <th>Type</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of validatedDocuments">
+            <td>{{ doc.reference }}</td>
+            <td>{{ doc.nomDocument }}</td>
+            <td>{{ doc.type }}</td>
+            <td>
+              <div class="table-actions compact-actions">
+                <button class="icon-btn btn-version"
+                        (click)="selectDocument(doc.idDocument)"
+                        title="Voir les versions">
+                  <span class="icon">📑</span>
+                  <span class="label">Versions</span>
+                </button>
+                <button class="icon-btn btn-download"
+                        (click)="downloadDocument(doc)"
+                        title="Télécharger">
+                  <span class="icon">⬇</span>
+                  <span class="label">Télécharger</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- VERSION -->
+  <app-document-version
+    *ngIf="selectedDocumentId"
+    [documentId]="selectedDocumentId"
+    [canAddVersion]="isBureauEtude() && selectedBureauTab === 'all' && !isBlocked">
+  </app-document-version>
+
+</div>
+

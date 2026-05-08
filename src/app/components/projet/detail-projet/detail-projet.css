@@ -1,0 +1,232 @@
+app-header {
+  position: relative;
+  z-index: 1;
+}
+
+app-sidebar {
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== CONTAINER ===== */
+.detail-container {
+  padding: 28px;
+  background: #f8fafc;
+  min-height: 100vh;
+  margin-left: 260px;
+  margin-top: 70px;
+  position: relative;
+  z-index: 10;
+  border-radius: 24px 0 0 0;
+}
+
+/* ===== HEADER ===== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.breadcrumb .active {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.sep { opacity: .4; }
+
+/* ===== GRID ===== */
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  width: 1150px;
+}
+
+/* ===== TITLES ===== */
+.card h3 {
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+/* ===== TEXT ===== */
+.line {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #0f172a;
+  padding: 7px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.line:last-child { border-bottom: none; }
+
+.description {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.7;
+}
+
+/* ===== STATUS ===== */
+.status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* ===== ALERT ===== */
+.alert.error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.btn.light {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.btn.light:hover {
+  background: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+/* ===== PHASES ===== */
+.phases-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 20px 10px;
+  position: relative;
+}
+
+.phases-nav::-webkit-scrollbar { height: 6px; }
+.phases-nav::-webkit-scrollbar-thumb {
+  background: #c7d2fe;
+  border-radius: 10px;
+}
+
+/* wrapper */
+.phase-wrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+/* connecting line */
+.phase-line {
+  width: 60px;
+  height: 2px;
+  background: #e5e7eb;
+}
+
+/* hide first line */
+.phase-wrapper:first-child .phase-line { display: none; }
+
+/* ===== PHASE CARD ===== */
+.phase-tab {
+  min-width: 200px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.phase-tab:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.07);
+  border-color: #a5b4fc;
+}
+
+/* ===== INDEX ===== */
+.phase-index {
+  position: absolute;
+  top: -14px;
+  left: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 4px 10px rgba(79,70,229,0.3);
+}
+
+/* ===== CONTENT ===== */
+.phase-content { margin-top: 12px; }
+
+/* ===== NAME ===== */
+.phase-name {
+  font-weight: 600;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+/* ===== BADGE ===== */
+.phase-badge {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  width: fit-content;
+}
+
+/* ===== STATUS COLORS ===== */
+.done     { background: #dcfce7; color: #166534; }
+.progress { background: #dbeafe; color: #1e40af; }
+.todo     { background: #f1f5f9; color: #475569; }
+
+/* ===== PHASES HEADER ===== */
+.ph-head h3 {
+  margin-bottom: 0;
+}
