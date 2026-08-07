@@ -1,0 +1,122 @@
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <app-sidebar></app-sidebar>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <div class="detail-page">
+
+      <!-- HEADER -->
+      <div class="header">
+        <button class="back-btn" (click)="goBack()">⬅ Retour</button>
+        <h2>📄 Détail document</h2>
+      </div>
+
+      <!-- EMPTY -->
+      <div *ngIf="!loading && !document" class="empty-card">
+        ❌ Aucun document trouvé
+      </div>
+
+      <!-- DOCUMENT -->
+      <div *ngIf="document" class="card info-card">
+        <div class="card-title">📌 Informations document</div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="label">Référence</span>
+            <span class="value">{{ document.reference }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Nom</span>
+            <span class="value">{{ document.nomDocument }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Type</span>
+            <span class="value">{{ document.type }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Statut</span>
+            <span class="value">{{ document.statut }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Déposé par</span>
+            <span class="value">{{ document.deposerPar }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Date</span>
+            <span class="value">{{ document.dateDepot }}</span>
+          </div>
+        </div>
+      </div>
+      <!-- IMAGE PREVIEW ✅ ICI -->
+<!-- IMAGE PREVIEW -->
+<div *ngIf="document?.type === 'IMAGE'" class="image-preview-card">
+  <div class="card-title">🖼️ Aperçu image</div>
+  <div class="image-container">
+
+    <div *ngIf="!imageUrl && !imageError" class="image-loading">
+      ⏳ Chargement...
+    </div>
+
+    <img
+      *ngIf="imageUrl"
+      [src]="imageUrl"
+      [alt]="document.nomDocument"
+      class="document-image"
+    />
+
+    <div *ngIf="imageError" class="image-error">
+      ⚠️ Impossible de charger l'image
+    </div>
+
+  </div>
+</div>
+      <!-- VERSIONS -->
+      <div class="card" *ngIf="versions.length > 0">
+        <div class="card-title">📦 Versions</div>
+
+        <table class="table">
+          <tr *ngFor="let v of versions">
+            <td>V{{ v.numeroVersion }}</td>
+            <td>{{ v.fileName }}</td>
+            <td>{{ v.statut }}</td>
+            <td>{{ v.dateUpload }}</td>
+            <td>
+              <button class="download-btn" (click)="downloadVersion(v)">
+                ⬇ Télécharger
+              </button>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="card" *ngIf="history.length > 0">
+        <div class="card-title">📜 Historique</div>
+
+        <ul class="history">
+        <li *ngFor="let h of history">
+  <b>{{ h.action }}</b> - {{ h.details }}
+
+  <!-- commentaire version -->
+  <div *ngIf="h.version?.commentaireChangement" class="comment">
+    💬 {{ h.version.commentaireChangement }}
+  </div>
+
+  <br>
+
+  👤 {{ h.actionBy }} | 🕒 {{ h.actionDate }}
+</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>

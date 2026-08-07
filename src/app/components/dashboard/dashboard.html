@@ -2,63 +2,242 @@
 
 <div class="dashboard">
 
-  <div class="header">
-    <h1>Admin Dashboard</h1>
-    <p>Overview général du système</p>
+  <div class="dash-header">
+    <div>
+      <h1>🏠 Dashboard Admin</h1>
+      <p>Vue générale du système</p>
+    </div>
+    <div class="date">{{ today | date:'EEEE dd MMMM yyyy' }}</div>
   </div>
 
-  <!-- KPI CARDS -->
-  <div class="grid" *ngIf="stats">
+  @if (stats) {
 
-    <div class="card blue">
-      <div class="card-title">Projets</div>
-      <div class="card-value">{{ stats.totalProjects }}</div>
-      <div class="card-sub">
-        <span>En cours: {{ stats.projectsInProgress }}</span><br>
-        <span>Terminés: {{ stats.completedProjects }}</span>
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--accent: #4f46e5">
+        <div class="kpi-icon">📁</div>
+        <div class="kpi-info">
+          <span class="kpi-label">Total Projets</span>
+          <span class="kpi-value">{{ stats.totalProjects }}</span>
+        </div>
+        <div class="kpi-footer"><span class="dot green"></span> {{ stats.projectsInProgress }} en cours</div>
+      </div>
+      <div class="kpi-card" style="--accent: #059669">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-info">
+          <span class="kpi-label">Projets Terminés</span>
+          <span class="kpi-value">{{ stats.completedProjects }}</span>
+        </div>
+        <div class="kpi-footer"><span class="dot blue"></span> {{ stats.totalProjects - stats.completedProjects - stats.projectsInProgress }} Non démarré</div>
+      </div>
+      <div class="kpi-card" style="--accent: #d97706">
+        <div class="kpi-icon">👥</div>
+        <div class="kpi-info">
+          <span class="kpi-label">Clients</span>
+          <span class="kpi-value">{{ stats.totalClients }}</span>
+        </div>
+        <div class="kpi-footer"><span class="dot orange"></span> clients enregistrés</div>
+      </div>
+      <div class="kpi-card" style="--accent: #7c3aed">
+        <div class="kpi-icon">🧑‍💼</div>
+        <div class="kpi-info">
+          <span class="kpi-label">Utilisateurs</span>
+          <span class="kpi-value">{{ stats.totalUsers }}</span>
+        </div>
+        <div class="kpi-footer"><span class="dot purple"></span> {{ stats.totalTypesProjet }} types de projet</div>
+      </div>
+
+      <!-- Change Requests -->
+      <div class="kpi-card" style="--accent: #e11d48">
+        <div class="kpi-icon">🔔</div>
+        <div class="kpi-info">
+          <span class="kpi-label">Change Requests</span>
+          <span class="kpi-value">{{ stats.changeRequestsEnAttente }}</span>
+        </div>
+        <div class="kpi-footer"><span class="dot red"></span> en attente de décision</div>
       </div>
     </div>
 
-    <div class="card green">
-      <div class="card-title">Clients</div>
-      <div class="card-value">{{ stats.totalClients }}</div>
+    <!-- CHARTS ROW 1 -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>📊 Répartition des projets</h3>
+        <div class="chart-wrapper"><canvas id="doughnutChart"></canvas></div>
+        <div class="chart-legend">
+          <span><span class="dot" style="background:#4f46e5"></span> En cours</span>
+          <span><span class="dot" style="background:#059669"></span> Terminés</span>
+          <span><span class="dot" style="background:#f59e0b"></span> En attente</span>
+        </div>
+      </div>
+      <div class="chart-card large">
+        <h3>🏗️ Phases par type de projet</h3>
+        <div class="chart-wrapper"><canvas id="barChart"></canvas></div>
+      </div>
     </div>
 
-    <div class="card purple">
-      <div class="card-title">Users</div>
-      <div class="card-value">{{ stats.totalUsers }}</div>
+    <!-- CHARTS ROW 2 -->
+    <div class="charts-row">
+      <div class="chart-card large">
+        <h3>📈 Projets créés par mois</h3>
+        <div class="chart-wrapper"><canvas id="lineChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>🧑‍💼 Utilisateurs par rôle</h3>
+        <div class="chart-wrapper"><canvas id="roleChart"></canvas></div>
+      </div>
     </div>
 
-    <div class="card orange">
-      <div class="card-title">Types Projet</div>
-      <div class="card-value">{{ stats.totalTypesProjet }}</div>
+    <!-- CHARTS ROW 3 -->
+    <div class="charts-row">
+      <div class="chart-card large">
+        <h3>✅ Tâches par statut</h3>
+        <div class="chart-wrapper"><canvas id="tacheChart"></canvas></div>
+      </div>
+
+      <!-- Change Requests alert -->
+      <div class="chart-card alert-card">
+        <h3>🔔 Change Requests en attente</h3>
+        <div class="alert-number">{{ stats.changeRequestsEnAttente }}</div>
+        <p class="alert-sub">demande{{ stats.changeRequestsEnAttente > 1 ? 's' : '' }} nécessitant une décision</p>
+        <div class="alert-badge" [class.red]="stats.changeRequestsEnAttente > 0">
+          {{ stats.changeRequestsEnAttente > 0 ? '⚠️ Action requise' : '✅ Tout est traité' }}
+        </div>
+      </div>
     </div>
 
-  </div>
+    <!-- DERNIERS PROJETS -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3>🕐 Derniers projets ajoutés</h3>
+        <span class="badge-total">5 derniers</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Nom du projet</th>
+            <th>Client</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of stats.derniersProjets; track p.idProjet) {
+            <tr>
+              <td><code>{{ p.reference }}</code></td>
+              <td><strong>{{ p.nomProjet }}</strong></td>
+              <td>{{ p.clientNom }} {{ p.clientPrenom }}</td>
+              <td>{{ p.typeProjet }}</td>
+              <td>{{ p.dateCreation | date:'dd/MM/yyyy' }}</td>
+              <td><span [class]="'status-badge ' + getStatutClass(p.statut)">{{ getStatutLabel(p.statut) }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
-  <!-- TABLE -->
-  <div class="table-card" *ngIf="stats">
+    <!-- TABLE TYPES -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3>🗂️ Types de projets</h3>
+        <span class="badge-total">{{ stats.typesProjetStats.length }} types</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Type de projet</th>
+            <th>Nombre de phases</th>
+            <th>Progression</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of stats.typesProjetStats; track t.typeProjet; let i = $index) {
+            <tr>
+              <td class="num">{{ i + 1 }}</td>
+              <td><strong>{{ t.typeProjet }}</strong></td>
+              <td><span class="badge-phases">{{ t.totalPhases }} phases</span></td>
+              <td>
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="getProgressWidth(t.totalPhases)"></div>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
-    <h2>Types de projets & phases</h2>
+    <!-- 🆕 DÉTAIL PAR PROJET / PAR PHASE — Tâches & Change Requests -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3>📌 Tâches & Change Requests par projet et par phase</h3>
+        <span class="badge-total">{{ stats.projetsDetailStats?.length || 0 }} projets</span>
+      </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Type Projet</th>
-          <th>Phases</th>
-        </tr>
-      </thead>
+      @for (projet of stats.projetsDetailStats; track projet.idProjet) {
+        <div class="projet-detail-block">
+          <div class="projet-detail-header">
+            <span class="projet-detail-name">📁 {{ projet.nomProjet }}</span>
+          </div>
 
-      <tbody>
-        <tr *ngFor="let t of stats.typesProjetStats">
-          <td>{{ t.typeProjet }}</td>
-          <td>
-            <span class="badge">{{ t.totalPhases }}</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+          @if (projet.phases.length === 0) {
+            <p class="empty-text">Aucune phase pour ce projet</p>
+          }
 
-  </div>
+          @for (phase of projet.phases; track phase.idPhase) {
+            <div class="phase-detail-block">
+              <div class="phase-detail-header">
+                <span class="phase-name">🗂️ {{ phase.nomPhase }}</span>
+                <span [class]="'phase-statut-badge ' + getPhaseStatutClass(phase.statutPhase)">
+                  {{ getPhaseStatutLabel(phase.statutPhase) }}
+                </span>
+              </div>
+
+              <div class="phase-detail-content">
+
+                <!-- Tâches de la phase -->
+                <div class="phase-section">
+                  <span class="phase-section-title">✅ Tâches ({{ phase.taches.length }})</span>
+                  @if (phase.taches.length) {
+                    <ul class="mini-list">
+                      @for (t of phase.taches; track t.idTache) {
+                        <li>
+                          <span>{{ t.titre }}</span>
+                          <span [class]="'mini-badge ' + getTacheClass(t.statut)">{{ t.statut }}</span>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="empty-text">Aucune tâche</p>
+                  }
+                </div>
+
+                <!-- Change Requests de la phase -->
+                <div class="phase-section">
+                  <span class="phase-section-title">🔔 Change Requests ({{ phase.changeRequests.length }})</span>
+                  @if (phase.changeRequests.length) {
+                    <ul class="mini-list">
+                      @for (cr of phase.changeRequests; track cr.id) {
+                        <li>
+                          <span>{{ cr.title }}</span>
+                          <span [class]="'mini-badge ' + getCrClass(cr.status)">{{ cr.status }}</span>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="empty-text">Aucune demande</p>
+                  }
+                </div>
+
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+  }
 
 </div>

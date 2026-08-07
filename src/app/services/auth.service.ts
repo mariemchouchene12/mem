@@ -145,4 +145,12 @@ getUserId(): number | null {
     return null;
   }
 }
+// Zid hedhi el method fel AuthService
+
+createUserByAdmin(payload: RegisterPayload) {
+  return this.http.post(`${this.api}/admin/users`, payload, {
+    responseType: 'text',
+    headers: { Authorization: `Bearer ${this.getToken()}` }
+  });
+}
 }

@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, Input } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, of, Subscription } from 'rxjs';
 import { Tache } from '../../models/taches.model';
 import { TacheService } from '../../services/tache-service';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService, User } from '../../services/auth.service';
 import Swal from 'sweetalert2';
+import { TacheRefreshService } from '../../services/tache-refresh-service';
 @Component({
   selector: 'app-tache-component',
   imports: [FormsModule, CommonModule],
@@ -15,7 +16,7 @@ import Swal from 'sweetalert2';
 })
 export class TacheComponent {
    @Input() phaseId!: number;
-
+private tacheSub!: Subscription;
   taches: Tache[] = [];
   newTache: Tache = { titre: '', description: '' };
   selectedUserId: number | null = null;
@@ -28,16 +29,35 @@ export class TacheComponent {
   constructor(
     private tacheService: TacheService,
     private authService: AuthService,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private tacheEventService: TacheRefreshService
   ) {}
 
+ngOnInit() {
+  this.tacheSub = this.tacheEventService.tacheCreee.subscribe((phaseId: number) => {
+    if (phaseId === this.phaseId) {
+      this.loadTaches();
+      // Reset après consommation pour éviter rechargement au prochain ngOnInit
+      this.tacheEventService.reset();
+    }
+  });
+}
+  ngOnDestroy() {
+    this.tacheSub?.unsubscribe(); // éviter les fuites mémoire
+  }
   ngOnChanges() {
     if (this.phaseId) {
       this.loaded = false;
       this.initData();
     }
   }
+get completedTasks(): number {
+  return this.taches.filter(t => t.statut === 'TERMINEE').length;
+}
 
+get totalTasks(): number {
+  return this.taches.length;
+}
   initData() {
     this.authService.getCurrentUser().subscribe({
       next: (user) => {
@@ -54,24 +74,29 @@ export class TacheComponent {
     });
   }
 
-  loadTaches() {
-    this.tacheService.getTachesByPhase(this.phaseId).subscribe({
-      next: (data) => {
-        this.taches = this.isPlanificateur
-          ? data
-          : data.filter(t => t.user?.id === this.currentUser.id);
+loadTaches() {
+  if (!this.phaseId) return; // garde
 
-        this.loaded = true;
-        this.cd.detectChanges(); // ← tâches chargées, forcer affichage
-      },
-      error: () => {
-        this.errorMsg = 'Erreur chargement tâches';
-        this.loaded = true;
-        this.cd.detectChanges();
+  this.tacheService.getTachesByPhase(this.phaseId).subscribe({
+    next: (data) => {
+      if (this.isPlanificateur) {
+        this.taches = data;
+      } else if (this.currentUser) {
+        this.taches = data.filter(t => t.user?.id === this.currentUser.id);
+      } else {
+        // currentUser pas encore chargé → recharger après init
+        this.taches = data;
       }
-    });
-  }
-
+      this.loaded = true;
+      this.cd.detectChanges();
+    },
+    error: () => {
+      this.errorMsg = 'Erreur chargement tâches';
+      this.loaded = true;
+      this.cd.detectChanges();
+    }
+  });
+}
   loadUsers() {
     if (!this.isPlanificateur) return;
 
@@ -153,6 +178,44 @@ export class TacheComponent {
       }
     });
   }
+
+changeStatut(tache: Tache, statut: string) {
+
+  this.tacheService
+    .updateStatut(tache.idTache!, statut)
+    .subscribe({
+
+      next: (updated) => {
+
+        // ✅ update object
+        tache.statut = updated.statut;
+
+        // ✅ forcer refresh tableau
+        this.taches = [...this.taches];
+
+        // ✅ detect change
+        this.cd.detectChanges();
+
+        Swal.fire(
+          'Succès',
+          'Statut mis à jour',
+          'success'
+        );
+
+      },
+
+      error: () => {
+
+        Swal.fire(
+          'Erreur',
+          'Impossible de modifier',
+          'error'
+        );
+
+        this.cd.detectChanges();
+      }
+    });
+}
 }
   
 //   @Input() phaseId!: number;

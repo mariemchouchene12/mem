@@ -30,5 +30,12 @@ export class TacheService {
   deleteTache(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
+
+  updateStatut(id: number, statut: string) {
+  return this.http.put<Tache>(
+    `${this.apiUrl}/${id}/statut?statut=${statut}`,
+    {}
+  );
+}
 }
 

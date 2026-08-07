@@ -1,0 +1,152 @@
+<div class="cad-wrap">
+
+  <!-- ── Header ────────────────────────────────────────────── -->
+  <div class="cad-header">
+    <div class="cad-title">
+      <i class="bi bi-database-fill"></i>
+      <span>Cadence ERP Explorer</span>
+    </div>
+    <div class="cad-badge" [ngClass]="connected ? 'on' : 'off'">
+      <span class="dot"></span>
+      {{ connected ? 'Connecté' : 'Hors ligne' }}
+    </div>
+  </div>
+
+  <!-- ── Controls ──────────────────────────────────────────── -->
+  <div class="cad-controls" [formGroup]="form">
+
+    <div class="ctrl-group">
+      <label>Table</label>
+      <div class="input-row">
+        <select formControlName="table">
+          <option *ngFor="let t of knownTables" [value]="t">{{ t }}</option>
+          <option value="__custom__">Autre…</option>
+        </select>
+
+        <input *ngIf="form.value.table === '__custom__'"
+               formControlName="customTable"
+               placeholder="Nom de la table"
+               class="custom-input" />
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <label>Filtre <span class="opt">(optionnel)</span></label>
+      <div class="filter-row">
+        <input formControlName="filterField" placeholder="Champ (ex: REF_MANUELLE)" />
+
+        <select formControlName="filterOp" class="op-select">
+          <option value="=">=</option>
+          <option value="LIKE">LIKE</option>
+          <option value="!=">!=</option>
+          <option value=">">&gt;</option>
+          <option value="<">&lt;</option>
+        </select>
+
+        <input formControlName="filterValue" placeholder="Valeur " />
+      </div>
+    </div>
+
+    <div class="ctrl-group small">
+      <label>Limite</label>
+      <input formControlName="limit" type="number" min="1" max="500" class="limit-input" />
+    </div>
+
+    <button class="cad-btn" (click)="load()">
+      <i class="bi bi-search"></i>
+      Charger
+    </button>
+
+  </div>
+
+  <!-- ── Résumé ─────────────────────────────────────────────── -->
+  <div *ngIf="result" class="cad-summary">
+    <div class="sum-chip">
+      <span class="sum-label">Table</span>
+      <span class="sum-val teal">{{ activeTable }}</span>
+    </div>
+
+    <div class="sum-chip">
+      <span class="sum-label">Résultats</span>
+      <span class="sum-val">{{ result.total }}</span>
+    </div>
+
+    <div class="sum-chip" *ngFor="let col of numericColumns.slice(0, 3)">
+      <span class="sum-label">Σ {{ col }}</span>
+      <span class="sum-val amber">{{ sumColumn(col) | number:'1.0-0' }}</span>
+    </div>
+  </div>
+
+  <!-- ── Erreur connexion ───────────────────────────────────── -->
+  <div *ngIf="result && !result.connected" class="cad-error">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    Cadence ERP non accessible. Vérifiez que le serveur tourne sur le port 9092.
+  </div>
+
+  <!-- ── Vide ───────────────────────────────────────────────── -->
+  <div *ngIf="result && result.connected && result.total === 0" class="cad-empty">
+    Aucun enregistrement trouvé dans <strong>{{ activeTable }}</strong>
+    <span *ngIf="hasFilter"> avec ce filtre</span>.
+  </div>
+
+  <!-- ── Table + Search + Pagination ──────────────────────────── -->
+  <ng-container *ngIf="result && result.total > 0">
+
+    <!-- Barre de recherche locale -->
+    <div class="search-bar">
+      <i class="bi bi-search search-icon"></i>
+
+      <input [(ngModel)]="localSearch"
+             placeholder="Rechercher dans les résultats…"
+             class="search-input" />
+
+      <span class="row-count">
+        {{ filteredRows.length }} / {{ result.total }} lignes
+      </span>
+    </div>
+
+    <!-- Table -->
+    <div class="table-scroll">
+      <table class="cad-table">
+        <thead>
+          <tr>
+            <th *ngFor="let col of columns"
+                (click)="sortBy(col)"
+                [class.sorted]="sortCol === col">
+              {{ col }}
+              <i *ngIf="sortCol === col"
+                 [class]="sortAsc ? 'bi bi-sort-up' : 'bi bi-sort-down'"></i>
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of pagedRows">
+            <td *ngFor="let col of columns"
+                [class.num-cell]="isNumeric(row[col])"
+                [class.ref-cell]="col === 'REF_MANUELLE' || col === 'NUMERO' || col === 'CODE' || col === 'REF'">
+              {{ row[col] ?? '—' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="cad-pagination">
+      <button (click)="prevPage()" [disabled]="page === 0">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+
+      <span>Page {{ page + 1 }} / {{ totalPages }}</span>
+
+      <button (click)="nextPage()" [disabled]="page >= totalPages - 1">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+
+      <span class="page-info">{{ pageSize }} lignes / page</span>
+    </div>
+
+  </ng-container>
+
+</div>

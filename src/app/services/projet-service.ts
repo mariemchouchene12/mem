@@ -108,6 +108,29 @@ deleteDocumentModele(id: number): Observable<any> {
   );
 }
 
+updateProjet(id: number, payload: ProjetRequest): Observable<Projet> {
+  return this.http.put<Projet>(`${this.apiUrl}/${id}`, payload);
+}
 
+searchProjets(term: string): Observable<ProjetListDto[]> {
+  return this.http.get<ProjetListDto[]>(`${this.apiUrl}/search`, {
+    params: { q: term ?? '' }
+  });
+}
+deleteTypeProjet(id: number): Observable<any> {
+  return this.http.delete(`${this.typeProjetUrl}/${id}`);
+}
+
+updateTypeProjetLibelle(id: number, libelle: string): Observable<any> {
+  return this.http.put(`${this.typeProjetUrl}/${id}`, { libelle });
+}
+
+updatePhaseNom(idPhase: number, nomPhase: string): Observable<any> {
+  return this.http.put(`${this.typeProjetUrl}/phases/${idPhase}`, { nomPhase });
+}
+
+updateDocumentModeleNom(idDocumentModele: number, nomDocument: string): Observable<any> {
+  return this.http.put(`${this.typeProjetUrl}/documents-modele/${idDocumentModele}`, { nomDocument });
+}
 }
 

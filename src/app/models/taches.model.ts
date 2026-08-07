@@ -16,4 +16,6 @@ export interface Tache {
   description: string;
   phase?: Phase;
   user?: User;
+    statut?: 'A_FAIRE' | 'EN_COURS' | 'TERMINEE';
+
 }

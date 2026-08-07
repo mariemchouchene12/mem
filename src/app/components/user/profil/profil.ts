@@ -4,10 +4,11 @@ import { CommonModule } from '@angular/common';
 import { Header } from '../../header/header';
 import { Sidebar } from '../../sidebar/sidebar';
 import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-profil',
-  imports: [CommonModule,Sidebar],
+  imports: [CommonModule,Sidebar, FormsModule],
   standalone: true,
   templateUrl: './profil.html',
   styleUrl: './profil.css',

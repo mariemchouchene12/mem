@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ChatService } from './chat-service';
+import { CadenceService } from './cadence-service';
 
-describe('ChatService', () => {
-  let service: ChatService;
+describe('CadenceService', () => {
+  let service: CadenceService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(ChatService);
+    service = TestBed.inject(CadenceService);
   });
 
   it('should be created', () => {

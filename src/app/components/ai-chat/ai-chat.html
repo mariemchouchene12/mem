@@ -1,0 +1,460 @@
+<app-sidebar></app-sidebar>
+<div class="page-wrapper">
+  
+ 
+  <div class="chat-layout">
+ 
+    <div class="projects-sidebar">
+ 
+      <div class="projects-header">
+        📁 Mes Projets
+      </div>
+ 
+      <div class="projects-list">
+ 
+        <div
+          *ngFor="let p of projets"
+          class="project-item"
+          [class.active]="projetSelectionne?.idProjet === p.idProjet"
+          (click)="onSelectProjet(p)">
+ 
+          <div class="project-avatar">
+            {{ p.nomProjet?.[0]?.toUpperCase() }}
+          </div>
+ 
+          <div class="project-info">
+            <div class="project-name">{{ p.nomProjet }}</div>
+            <div class="project-ref">{{ p.reference }}</div>
+          </div>
+ 
+        </div>
+ 
+        <div *ngIf="projets.length === 0" class="no-projet">
+          Aucun projet disponible
+        </div>
+ 
+      </div>
+    </div>
+ 
+   
+    <div class="chat-container">
+ 
+     
+      <div class="chat-header">
+ 
+        <div class="header-left">
+ 
+          <div class="header-avatar">
+            {{ projetSelectionne?.nomProjet?.[0]?.toUpperCase() || '🤖' }}
+          </div>
+ 
+          <div class="header-info">
+            <div class="header-name">
+              {{ projetSelectionne?.nomProjet || 'AI Project Assistant' }}
+            </div>
+            <div class="header-status">
+              <span class="status-dot"></span>
+              <span>Assistant IA actif</span>
+              <span *ngIf="usersProjet.length > 0" class="members-count">
+                · {{ usersProjet.length + 1 }} membres
+              </span>
+            </div>
+          </div>
+ 
+        </div>
+ 
+        <!-- <div class="header-right" *ngIf="projetSelectionne && canCreateTache">
+          <button class="btn-tache" (click)="openTacheForm()">
+            ➕ Créer une tâche
+          </button>
+        </div> -->
+ 
+      </div>
+ <div class="chat-search" *ngIf="projetSelectionne">
+  <input
+    type="text"
+    [(ngModel)]="searchQuery"
+    (keydown.enter)="onSearch()"
+    placeholder="🔍 Rechercher..."
+    class="search-input" />
+  <button (click)="onSearch()">Rechercher</button>
+  <button (click)="clearSearch()" *ngIf="searchQuery">✕</button>
+</div>
+<button class="btn-clear" (click)="clearMessages()" *ngIf="projetSelectionne">
+  🗑️ Vider le chat
+</button>
+      <div *ngIf="showTacheForm" class="tache-form-overlay">
+        <div class="tache-form-card">
+ 
+          <div class="tache-form-header">
+            <span>➕ Nouvelle Tâche</span>
+            <button class="close-btn" (click)="closeTacheForm()">✕</button>
+          </div>
+ 
+          <div class="tache-form-body">
+ 
+            <div class="form-group">
+              <label>Titre *</label>
+              <input
+                type="text"
+                [(ngModel)]="tacheForm.titre"
+                placeholder="Titre de la tâche"
+                class="form-input" />
+            </div>
+ 
+            <div class="form-group">
+              <label>Description</label>
+              <textarea
+                [(ngModel)]="tacheForm.description"
+                placeholder="Description (optionnel)"
+                class="form-input"
+                rows="3">
+              </textarea>
+            </div>
+ 
+            <div class="form-group">
+              <label>Assigner à *</label>
+              <select [(ngModel)]="tacheForm.userId" class="form-input">
+                <option [ngValue]="null">Choisir un utilisateur</option>
+                <option *ngFor="let u of usersProjet" [ngValue]="u.id">
+                  {{ u.prenom }} {{ u.nom }} — {{ u.role }}
+                </option>
+              </select>
+            </div>
+ 
+            <div class="form-group">
+              <label>Phase *</label>
+              <select [(ngModel)]="tacheForm.phaseId" class="form-input">
+                <option [ngValue]="null">Choisir une phase</option>
+                <option *ngFor="let ph of phases" [ngValue]="ph.idPhase">
+                  {{ ph.phaseModele?.nomPhase }} — {{ ph.statut }}
+                </option>
+              </select>
+            </div>
+ 
+          </div>
+ 
+          <div class="tache-form-footer">
+            <button class="btn-cancel" (click)="closeTacheForm()">Annuler</button>
+            <button class="btn-submit" (click)="submitTache()">✅ Créer la tâche</button>
+          </div>
+ 
+        </div>
+      </div>
+ 
+
+      <div *ngIf="showFileUploadModal" class="tache-form-overlay">
+        <div class="tache-form-card file-upload-card">
+ 
+          <div class="tache-form-header">
+            <span>📎 Joindre un fichier</span>
+            <button class="close-btn" (click)="closeFileModal()">✕</button>
+          </div>
+ 
+          <div class="tache-form-body">
+ 
+       
+            <div class="form-group">
+              <label>Fichier sélectionné</label>
+              <div class="file-preview-box">
+                <span class="file-icon">📄</span>
+                <span class="file-name">{{ pendingFile?.name || 'Aucun fichier' }}</span>
+                <span class="file-size" *ngIf="pendingFile">
+                  ({{ (pendingFile.size / 1024).toFixed(1) }} Ko)
+                </span>
+              </div>
+            </div>
+ 
+<div class="form-group" *ngIf="canUploadWithModel()">
+
+
+  <div class="form-hint warn" *ngIf="phasesEnCours.length === 0">
+    ⚠️ Aucune phase en cours pour ce projet
+  </div>
+
+ 
+  <div class="phase-detected" *ngIf="phasesEnCours.length === 1">
+    📌 Phase : <strong>{{ phasesEnCours[0].phaseModele?.nomPhase }}</strong>
+  </div>
+
+
+  <div *ngIf="phasesEnCours.length > 1">
+    <label>📌 Phase du projet</label>
+    <select
+      [(ngModel)]="selectedPhaseIdForFile"
+      class="form-input"
+      (ngModelChange)="onPhaseFileChange($event)">
+      <option [ngValue]="null">-- Choisir une phase --</option>
+      <option *ngFor="let ph of phasesEnCours" [ngValue]="ph.idProjetPhase">
+        {{ ph.phaseModele?.nomPhase }}
+      </option>
+    </select>
+  </div>
+
+</div>
+   
+            <div class="form-hint" *ngIf="loadingModeles">
+              ⏳ Chargement des modèles...
+            </div>
+ 
+          
+            <div
+              class="form-group"
+              *ngIf="canUploadWithModel() && selectedPhaseIdForFile && documentModeles.length > 0 && !loadingModeles">
+ 
+              <label>📄 Document modèle <span class="optional-label">(optionnel)</span></label>
+              <select [(ngModel)]="selectedModeleId" class="form-input">
+                <option [ngValue]="null">-- Aucun modèle --</option>
+              <option *ngFor="let m of documentModeles" [ngValue]="m.id">
+  {{ m.nom || m.nomDocument }}
+</option>
+              </select>
+ 
+              <div class="form-hint success" *ngIf="selectedModeleId">
+                ✅ Le fichier sera ajouté à la liste des documents du projet
+              </div>
+ 
+            </div>
+ 
+     
+            <div
+              class="form-hint warn"
+              *ngIf="canUploadWithModel() && selectedPhaseIdForFile && documentModeles.length === 0 && !loadingModeles">
+              ℹ️ Aucun modèle disponible pour cette phase
+            </div>
+
+           
+            <div class="form-group" *ngIf="selectedModeleId">
+              <label>💬 Commentaire</label>
+              <textarea
+                [(ngModel)]="fileCommentaire"
+                placeholder="Commentaire (optionnel)"
+                class="form-input"
+                rows="2">
+              </textarea>
+            </div>
+
+   
+            <div
+              class="form-group"
+              *ngIf="canUploadWithModel() && selectedPhaseIdForFile && !loadingChatDocs">
+
+              <label>📋 Documents déjà envoyés via le chat</label>
+
+           
+              <div class="form-hint" *ngIf="loadingChatDocs">
+                ⏳ Chargement...
+              </div>
+
+             
+              <div
+                class="chat-docs-empty"
+                *ngIf="!loadingChatDocs && chatDocsPhase.length === 0">
+                Aucun document chat pour cette phase
+              </div>
+
+    
+              <div
+                class="chat-docs-list"
+                *ngIf="!loadingChatDocs && chatDocsPhase.length > 0">
+
+                <div
+                  class="chat-doc-item"
+                  *ngFor="let d of chatDocsPhase">
+
+                  <span class="chat-doc-icon">📄</span>
+
+                  <div class="chat-doc-info">
+                    <span class="chat-doc-name">{{ d.nomDocument }}</span>
+                    <span class="chat-doc-ref">{{ d.reference }}</span>
+                  </div>
+
+                  <span
+                    class="chat-doc-status"
+                    [class.status-valide]="d.statut === 'VALIDE'"
+                    [class.status-refuse]="d.statut === 'REFUSE'"
+                    [class.status-archive]="d.statut === 'ARCHIVE'">
+                    {{ d.statut || 'EN ATTENTE' }}
+                  </span>
+
+                </div>
+
+              </div>
+
+            </div>
+ 
+          </div>
+ 
+          <div class="tache-form-footer">
+            <button class="btn-cancel" (click)="closeFileModal()" [disabled]="isUploadingFile">
+              Annuler
+            </button>
+            <button
+              class="btn-submit"
+              (click)="confirmFileUpload()"
+              [disabled]="isUploadingFile">
+              <span *ngIf="!isUploadingFile">📤 Envoyer</span>
+              <span *ngIf="isUploadingFile">⏳ Envoi...</span>
+            </button>
+          </div>
+ 
+        </div>
+      </div>
+ 
+     
+      <div *ngIf="!projetSelectionne" class="no-messages">
+        <div class="empty-icon">💬</div>
+        <p>Aucun projet sélectionné</p>
+        <span>Choisissez un projet à gauche</span>
+      </div>
+ 
+
+      <div *ngIf="projetSelectionne" class="chat-messages">
+ 
+        <div *ngIf="messages.length === 0" class="no-messages">
+          <div class="empty-icon">🤖</div>
+          <p>Posez votre première question</p>
+          <small>
+            Utilisez <strong>@prenom</strong> pour mentionner
+            <br>
+            <span *ngIf="canCreateTache">
+              Format tâche : <strong>@prenom tâche: Titre | Description</strong>
+            </span>
+          </small>
+        </div>
+ 
+ 
+        <div
+          *ngFor="let m of messages"
+          class="message-row"
+          [class.sent]="m.sender?.id === senderId"
+          [class.received]="m.sender?.id !== senderId"
+          [class.mention-msg]="m.type === 'MENTION'"
+          [class.tache-msg]="m.type === 'TACHE'">
+ 
+   
+          <div class="msg-avatar" *ngIf="!m.sender || m.sender?.id !== senderId">
+            {{ m.sender ? (m.sender.prenom?.[0]?.toUpperCase() || '?') : '🤖' }}
+          </div>
+ 
+          <div class="bubble-wrapper">
+ 
+            <div class="sender-name" *ngIf="m.sender">
+              {{ m.sender.prenom }} {{ m.sender.nom }}
+            </div>
+ 
+            <div class="bubble">
+ 
+              <div class="message-sender">
+                {{ !m.sender
+                    ? 'Assistant IA'
+                    : m.sender.prenom + ' ' + m.sender.nom + ' :' }}
+              </div>
+ 
+
+              <div
+                *ngIf="m.type !== 'FILE'"
+                [innerHTML]="formatContent(m.content)">
+              </div>
+ 
+              <div *ngIf="m.type === 'FILE'" class="file-bubble">
+                <span class="file-bubble-icon">📎</span>
+                <div class="file-bubble-info">
+             <span class="file-link" (click)="downloadFile(m.fileName)" style="cursor:pointer">
+  {{ getDisplayName(m.fileName) }}
+</span>
+                  <span class="file-doc-badge" *ngIf="m.linkedToDocument">
+                    📋 Lié aux documents
+                  </span>
+                </div>
+              </div>
+ 
+            </div>
+ 
+     
+            <div class="mention-badge" *ngIf="m.type === 'MENTION'">
+              🔔 Mention
+            </div>
+            <div class="tache-badge" *ngIf="m.type === 'TACHE'">
+              📋 Tâche
+            </div>
+ 
+          </div>
+ 
+          <div class="msg-avatar right-av" *ngIf="m.sender?.id === senderId">
+            {{ currentUser?.prenom?.[0]?.toUpperCase() || 'M' }}
+          </div>
+ 
+        </div>
+ 
+        <div *ngIf="isLoading" class="message-row received">
+          <div class="msg-avatar">🤖</div>
+          <div class="bubble typing">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+ 
+      </div>
+ 
+
+      <div *ngIf="projetSelectionne" class="chat-input-area">
+ 
+        <div class="mention-dropdown" *ngIf="showSuggestions">
+ 
+          <div class="mention-header">👥 Membres du projet</div>
+ 
+          <div
+            *ngFor="let u of mentionSuggestions"
+            class="mention-item"
+            (mousedown)="selectMention(u)">
+ 
+            <div class="mention-avatar">{{ u.prenom?.[0]?.toUpperCase() }}</div>
+ 
+            <div class="mention-info">
+              <div class="mention-name">{{ u.prenom }} {{ u.nom }}</div>
+              <div class="mention-role">{{ u.role }}</div>
+            </div>
+ 
+          </div>
+ 
+        </div>
+ 
+    
+        <div class="chat-input">
+ 
+          <label class="attach-btn" title="Joindre un fichier">
+            📎
+            <input
+              #fileInput
+              type="file"
+              style="display:none"
+              (change)="onFileSelected($event)"
+              [disabled]="isLoading || isSending">
+          </label>
+ 
+          <textarea
+            [(ngModel)]="inputMessage"
+            (ngModelChange)="onInputChange()"
+            (keydown)="onKeyDown($event)"
+            (blur)="closeSuggestions()"
+            placeholder="Écrire un message... @prenom pour mentionner{{ canCreateTache ? ' · @prenom tâche: Titre pour créer une tâche' : '' }}"
+            rows="1">
+          </textarea>
+ 
+          <button
+            class="send-btn"
+            type="button"
+            (click)="sendMessage()"
+            [disabled]="isLoading || isSending || !inputMessage.trim()">
+            ➤
+          </button>
+ 
+        </div>
+ 
+      </div>
+ 
+    </div>
+  </div>
+</div>

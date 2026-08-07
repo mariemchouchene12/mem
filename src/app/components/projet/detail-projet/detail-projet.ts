@@ -6,14 +6,15 @@ import { ProjetService } from '../../../services/projet-service';
 import { catchError, map, Observable, of, shareReplay, switchMap } from 'rxjs';
 import { Header } from '../../header/header';
 import { Sidebar } from '../../sidebar/sidebar';
-import { Projet } from '../../../models/projet.model';
+import { Projet, ProjetRequest } from '../../../models/projet.model';
 import { Phase } from '../../../models/phase.model';
+import { FormsModule } from '@angular/forms';
 
 
 @Component({
   selector: 'app-detail-projet',
   standalone: true,
-  imports: [CommonModule , RouterModule , Header , Sidebar],
+  imports: [CommonModule , RouterModule , Header , Sidebar, FormsModule],
   templateUrl: './detail-projet.html',
   styleUrl: './detail-projet.css',
 })
@@ -25,6 +26,23 @@ export class DetailProjet {
   private projetService = inject(ProjetService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+
+  isEditMode = false;
+
+editProjet: ProjetRequest = {
+  numeroCadence: '',
+  nomProjet: '',
+  description: '',
+  statut: undefined as any,
+  idTypeProjet: 0,
+
+  nomClient: '',
+ 
+  emailClient: '',
+  telephoneClient: '',
+  adresseClient: '',
+  dateFin:"",
+};
 
   constructor() {
     this.projet$ = this.route.paramMap.pipe(
@@ -84,6 +102,54 @@ export class DetailProjet {
       progress: s === 'en_cours',
       todo: s === 'non_commencee',
     };
-  }}
+  }
+  enableEdit(projet: Projet) {
+  this.isEditMode = true;
+
+  this.editProjet = {
+    numeroCadence: projet.numeroCadence,
+    nomProjet: projet.nomProjet,
+    description: projet.description,
+    statut: projet.statut,
+    dateFin: projet.dateFin ?? null ,
+    idTypeProjet: projet.typeProjet?.idTypeProjet,
+    
+
+    nomClient: projet.client?.nom || '',
+    
+    emailClient: projet.client?.email || '',
+    telephoneClient: projet.client?.telephone || '',
+    adresseClient: projet.client?.adresse || '',
+  
+  };
+}
+
+cancelEdit() {
+  this.isEditMode = false;
+}
+
+saveProjet(idProjet: number) {
+  this.projetService.updateProjet(idProjet, this.editProjet)
+    .subscribe({
+      next: () => {
+        this.isEditMode = false;
+
+        this.projet$ = this.projetService.getProjetById(idProjet);
+      },
+      error: err => {
+        console.error(err);
+      }
+    });
+}
+statusBadgeClass(statut: string): string {
+  switch (statut?.toLowerCase()) {
+    case 'en cours':  return 'en-cours';
+    case 'terminé':
+    case 'termine':   return 'termine';
+    case 'en attente': return 'en-attente';
+    default:          return 'en-attente';
+  }
+}
+}
 
 

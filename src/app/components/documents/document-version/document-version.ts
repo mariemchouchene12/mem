@@ -1,13 +1,13 @@
 import { ChangeDetectorRef, Component, EventEmitter, inject, Input, Output } from '@angular/core';
-import { DocumentVersionModel } from '../../models/document-version.model';
-import { DocumentHistoryModel } from '../../models/document-history.model';
-import { DocumentVersionService } from '../../services/document-version-service';
+import { DocumentVersionModel } from '../../../models/document-version.model';
+import { DocumentHistoryModel } from '../../../models/document-history.model';
+import { DocumentVersionService } from '../../../services/document-version-service';
 import { finalize } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DocumentService } from '../../services/document-service';
+import { DocumentService } from '../../../services/document-service';
 import Swal from 'sweetalert2';
-import { AuthService } from '../../services/auth.service';
+import { AuthService } from '../../../services/auth.service';
 @Component({
   selector: 'app-document-version',
   standalone: true,
@@ -30,22 +30,36 @@ export class DocumentVersion {
     this.userRole = this.authService.getUserRole();
   }
 
+  canUploadVersion(): boolean {
+  return (
+    this.userRole === 'BUREAU_ETUDE' ||
+    this.userRole === 'PLANIFICATEUR' ||
+    this.userRole === 'ADMIN'
+  );
+}
+
+
   isBE(): boolean {
     return this.userRole === 'BUREAU_ETUDE';
   }
 
-  isPlanificateur(): boolean {
-    return this.userRole === 'PLANIFICATEUR';
-  }
+ isPlanificateur(): boolean {
+  return (
+    this.userRole === 'PLANIFICATEUR' ||
+    this.userRole === 'ADMIN'
+  );
+}
 
   isNormalUser(): boolean {
     return !this.isBE() && !this.isPlanificateur();
   }
-
-  canManage(): boolean {
-    return this.isPlanificateur();
-  }
-
+  
+canManage(): boolean {
+  return (
+    this.userRole === 'PLANIFICATEUR' ||
+    this.userRole === 'ADMIN'
+  );
+}
   // ================= INPUT =================
   private _documentId?: number;
 
@@ -124,7 +138,7 @@ export class DocumentVersion {
 
   // ================= UPLOAD =================
   openUploadModal(): void {
-    if (!this.isBE()) return;
+    if (!this.canUploadVersion()) return;
     this.showUploadModal = true;
     this.cdr.detectChanges();
   }

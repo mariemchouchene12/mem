@@ -658,3 +658,11 @@ textarea:focus {
     justify-content: center;
   }
 }
+.clickable-row {
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.clickable-row:hover {
+  background: #f5f7ff;
+}

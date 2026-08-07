@@ -8,7 +8,7 @@
     </div>
 
     <button
-  *ngIf="isBE() && canAddVersion"
+  *ngIf="canUploadVersion() && canAddVersion"
   class="btn btn-primary"
   (click)="openUploadModal()">
   + Ajouter nouvelle version

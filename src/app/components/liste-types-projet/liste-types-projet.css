@@ -178,3 +178,36 @@
   font-size: 18px;
   font-weight: bold;
 }
+
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 8px 14px;
+  margin-left: 8px;
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  color: #fff;
+  background: linear-gradient(135deg, #6b7280, #4b5563);
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.btn-delete:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #4b5563, #374151);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+
+.btn-delete:active {
+  transform: scale(0.96);
+}

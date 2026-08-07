@@ -1,6 +1,194 @@
+
 <div class="chat-container">
 
-  <!-- HEADER -->
+  <!-- ===================== HEADER ===================== -->
+  <div class="chat-header">
+
+    <div class="header-left">
+      <div class="header-avatar">
+        {{ receiverName ? receiverName[0].toUpperCase() : '?' }}
+      </div>
+
+      <div class="header-info">
+        <div class="header-name">{{ receiverName }}</div>
+        <div class="header-status">
+          <span class="status-dot"></span> En ligne
+        </div>
+      </div>
+    </div>
+
+    <!-- 🔍 BARRE DE RECHERCHE dans le header -->
+    <div class="header-search">
+      <input
+        type="text"
+        placeholder="Rechercher..."
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+      />
+      <button class="search-btn" (click)="onSearch()">🔍</button>
+      <button class="clear-btn" *ngIf="searchResults.length > 0" (click)="clearSearch()">✖</button>
+    </div>
+
+  </div>
+
+  <!-- 🆕 RÉSULTATS DE RECHERCHE — juste sous le header -->
+  <div *ngIf="searchResults.length > 0" class="search-results">
+    <div class="search-results-title">{{ searchResults.length }} résultat(s)</div>
+    <div *ngFor="let r of searchResults" class="search-result-item">
+      <strong>{{ r.sender?.prenom || 'IA' }} {{ r.sender?.nom || '' }}</strong>
+      <span>{{ r.content }}</span>
+    </div>
+  </div>
+
+  <!-- ===================== MESSAGES ===================== -->
+  <div class="chat-messages">
+
+    <div *ngIf="messages.length === 0" class="no-messages">
+      <div class="empty-icon">💬</div>
+      <p>Aucun message</p>
+      <span>Commence la conversation</span>
+    </div>
+
+    <div *ngFor="let msg of messages"
+         class="message-row"
+         [class.sent]="isMine(msg)"
+         [class.received]="!isMine(msg)">
+
+      <div class="bubble">
+
+        <!-- TEXT -->
+        <span *ngIf="msg.type === 'TEXT'">
+          {{ msg.content }}
+        </span>
+
+        <!-- AUDIO -->
+        <div *ngIf="msg.type === 'AUDIO'" class="audio-wrapper">
+          <audio controls>
+            <source [src]="baseUrl + msg.audioPath" type="audio/webm" />
+          </audio>
+        </div>
+
+        <!-- IMAGE -->
+        <div *ngIf="msg.type === 'IMAGE'" class="image-wrapper">
+          <img
+            [src]="baseUrl + msg.filePath"
+            class="chat-image"
+            (click)="openImage(baseUrl + msg.filePath)"
+          />
+          <div class="file-name">{{ msg.fileName }}</div>
+        </div>
+
+        <!-- DOCUMENT -->
+        <div *ngIf="msg.type === 'DOCUMENT'" class="document-wrapper">
+          <div class="doc-icon">📄</div>
+          <div class="doc-info">
+            <div class="doc-name">{{ msg.fileName }}</div>
+            <a
+              [href]="baseUrl + msg.filePath"
+              target="_blank"
+              class="doc-download">
+              Télécharger ↓
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div #messagesEnd></div>
+  </div>
+
+  <!-- ===================== AI SUGGESTION ===================== -->
+  <div *ngIf="aiSuggestion" class="ai-suggestion-banner">
+
+    <div class="ai-text">
+      🤖 {{ aiSuggestion }}
+    </div>
+
+    <div class="ai-actions">
+      <button class="btn-yes" (click)="acceptAiSuggestion()">
+        Oui ajouter
+      </button>
+      <button class="btn-no" (click)="rejectAiSuggestion()">
+        Non
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ===================== INPUT ===================== -->
+  <div class="chat-input">
+
+    <input
+      type="file"
+      #fileInput
+      style="display:none"
+      accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
+      (change)="onFileSelected($event)"
+    />
+
+    <button class="attach-btn" (click)="fileInput.click()">
+      📎
+    </button>
+
+    <input
+      type="text"
+      placeholder="Écrire un message..."
+      [(ngModel)]="newMessage"
+      (keyup.enter)="sendText()"
+    />
+
+    <button class="send-btn" (click)="sendText()">
+      ➤
+    </button>
+
+    <button
+      class="mic-btn"
+      [class.recording]="isRecording"
+      (pointerdown)="startRecording()"
+      (pointerup)="stopRecording()"
+      (pointercancel)="stopRecording()"
+      (pointerleave)="stopRecording()">
+      {{ isRecording ? '⏹' : '🎙' }}
+    </button>
+
+  </div>
+
+  <!-- ===================== POPUP PHASE ===================== -->
+  <div class="phase-popup-overlay" *ngIf="showPhasePopup">
+
+    <div class="phase-popup">
+
+      <h3>📁 Ajouter ce fichier à la phase ?</h3>
+
+      <p>
+        Phase : <strong>{{ phaseEnCours?.nomPhase }}</strong>
+      </p>
+
+      <div class="select-wrapper">
+        <label>Choisir document modèle</label>
+        <select [(ngModel)]="selectedDocumentModeleId">
+          <option
+            *ngFor="let doc of phaseEnCours?.documentModeles"
+            [value]="doc.id">
+            {{ doc.nom }}
+          </option>
+        </select>
+      </div>
+
+      <div class="popup-actions">
+        <button class="btn-confirm" (click)="acceptAiSuggestion()">Oui</button>
+        <button class="btn-cancel" (click)="rejectAiSuggestion()">Non</button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- <div class="chat-container">
+
   <div class="chat-header">
     <div class="header-left">
       <div class="header-avatar">
@@ -10,14 +198,31 @@
       <div class="header-info">
         <div class="header-name">{{ receiverName }}</div>
         <div class="header-status">
-          <span class="status-dot"></span>
-          En ligne
+          <span class="status-dot"></span> En ligne
         </div>
       </div>
     </div>
   </div>
+ <div class="header-search">
+    <input
+      type="text"
+      placeholder="Rechercher..."
+      [(ngModel)]="searchQuery"
+      (keyup.enter)="onSearch()"
+    />
+    <button (click)="onSearch()">🔍</button>
+    <button *ngIf="searchResults.length > 0" (click)="clearSearch()">✖</button>
+  
+</div>
 
-  <!-- MESSAGES -->
+<div *ngIf="searchResults.length > 0" class="search-results">
+  <div class="search-results-title">{{ searchResults.length }} résultat(s)</div>
+  <div *ngFor="let r of searchResults" class="search-result-item">
+    <strong>{{ r.sender?.prenom || 'IA' }} {{ r.sender?.nom || '' }}</strong>
+    <span>{{ r.content }}</span>
+  </div>
+</div>
+ 
   <div class="chat-messages">
 
     <div *ngIf="messages.length === 0" class="no-messages">
@@ -37,10 +242,37 @@
           {{ msg.content }}
         </span>
 
+       
         <div *ngIf="msg.type === 'AUDIO'" class="audio-wrapper">
           <audio controls>
             <source [src]="baseUrl + msg.audioPath" type="audio/webm" />
           </audio>
+        </div>
+
+   
+        <div *ngIf="msg.type === 'IMAGE'" class="image-wrapper">
+          <img
+            [src]="baseUrl + msg.filePath"
+            class="chat-image"
+            (click)="openImage(baseUrl + msg.filePath)"
+          />
+          <div class="file-name">{{ msg.fileName }}</div>
+        </div>
+
+
+        <div *ngIf="msg.type === 'DOCUMENT'" class="document-wrapper">
+          <div class="doc-icon">📄</div>
+
+          <div class="doc-info">
+            <div class="doc-name">{{ msg.fileName }}</div>
+
+            <a
+              [href]="baseUrl + msg.filePath"
+              target="_blank"
+              class="doc-download">
+              Télécharger ↓
+            </a>
+          </div>
         </div>
 
       </div>
@@ -49,16 +281,51 @@
     <div #messagesEnd></div>
   </div>
 
-  <!-- INPUT -->
+
+  <div *ngIf="aiSuggestion" class="ai-suggestion-banner">
+
+    <div class="ai-text">
+      🤖 {{ aiSuggestion }}
+    </div>
+
+    <div class="ai-actions">
+
+      <button class="btn-yes" (click)="acceptAiSuggestion()">
+        Oui ajouter
+      </button>
+
+      <button class="btn-no" (click)="rejectAiSuggestion()">
+        Non
+      </button>
+
+    </div>
+  </div>
+
+ 
   <div class="chat-input">
+
+    <input
+      type="file"
+      #fileInput
+      style="display:none"
+      accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
+      (change)="onFileSelected($event)"
+    />
+
+    <button class="attach-btn" (click)="fileInput.click()">
+      📎
+    </button>
 
     <input
       type="text"
       placeholder="Écrire un message..."
       [(ngModel)]="newMessage"
-      (keyup.enter)="sendText()" />
+      (keyup.enter)="sendText()"
+    />
 
-    <button class="send-btn" (click)="sendText()">➤</button>
+    <button class="send-btn" (click)="sendText()">
+      ➤
+    </button>
 
     <button
       class="mic-btn"
@@ -74,4 +341,50 @@
 
   </div>
 
-</div>
+
+  <div class="phase-popup-overlay" *ngIf="showPhasePopup">
+
+    <div class="phase-popup">
+
+      <h3>📁 Ajouter ce fichier à la phase ?</h3>
+
+      <p>
+        Phase :
+        <strong>{{ phaseEnCours?.nomPhase }}</strong>
+      </p>
+
+      <div class="select-wrapper">
+
+        <label>Choisir document modèle</label>
+
+        <select [(ngModel)]="selectedDocumentModeleId">
+
+          <option
+            *ngFor="let doc of phaseEnCours?.documentModeles"
+            [value]="doc.id">
+
+            {{ doc.nom }}
+
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="popup-actions">
+
+        <button class="btn-confirm" (click)="acceptAiSuggestion()">
+          Oui
+        </button>
+
+        <button class="btn-cancel" (click)="rejectAiSuggestion()">
+          Non
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div> -->

@@ -10,7 +10,7 @@ import { Sidebar } from '../sidebar/sidebar';
 @Component({
   selector: 'app-types-projet',
   standalone: true,
-  imports: [CommonModule, FormsModule , Header , Sidebar],
+  imports: [CommonModule, FormsModule ,  Sidebar],
   templateUrl: './types-projet.html',
   styleUrl: './types-projet.css',
 })
@@ -61,6 +61,17 @@ libelle: string = '';
 
   // Soumettre le formulaire
 submit() {
+
+  // ❌ validation simple
+  if (!this.libelle || this.libelle.trim() === '') {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Champ obligatoire',
+      text: 'Le libellé est obligatoire ⚠️'
+    });
+    return;
+  }
+
   const payload = {
     libelle: this.libelle,
     phases: this.phases.map(p => ({
@@ -91,13 +102,12 @@ submit() {
         this.router.navigate(['/projet']);
       });
     },
+
     error: (err) => {
-      console.error(err);
       Swal.fire({
         icon: 'error',
         title: 'Erreur',
-        text: 'Impossible d\'ajouter le type de projet ❌',
-        confirmButtonText: 'Réessayer'
+        text: 'Impossible d\'ajouter le type de projet ❌'
       });
     }
   });

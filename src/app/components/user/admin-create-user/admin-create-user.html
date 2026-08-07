@@ -1,0 +1,49 @@
+<div class="auth-page">
+  <div class="auth-left">
+    <img src="assets/login.png" alt="Illustration" class="illus" />
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="card-head">
+        <h2>Créer un utilisateur</h2>
+        <p>Ajout d'un nouveau membre (admin)</p>
+      </div>
+
+      <div *ngIf="errorMsg" class="alert error">{{ errorMsg }}</div>
+      <div *ngIf="successMsg" class="alert success">{{ successMsg }}</div>
+
+      <div class="field">
+        <span class="icon">👤</span>
+        <input [(ngModel)]="prenom" name="prenom" placeholder="Prénom" />
+      </div>
+      <div class="field">
+        <span class="icon">👤</span>
+        <input [(ngModel)]="nom" name="nom" placeholder="Nom" />
+      </div>
+      <div class="field">
+        <span class="icon">✉️</span>
+        <input [(ngModel)]="email" name="email" type="email" placeholder="Email" />
+      </div>
+      <div class="field">
+        <span class="icon">🔒</span>
+        <input [(ngModel)]="password" name="password" type="password" placeholder="Mot de passe" />
+      </div>
+      <div class="field">
+        <span class="icon">📞</span>
+        <input [(ngModel)]="telephone" name="telephone" placeholder="Téléphone" />
+      </div>
+      <div class="field">
+        <span class="icon">🧩</span>
+        <select [(ngModel)]="role" name="role">
+          <option [ngValue]="null" disabled>Choisir un rôle</option>
+          <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+        </select>
+      </div>
+
+      <button class="btn" (click)="submit()" [disabled]="loading">
+        {{ loading ? 'Création en cours...' : "Créer l'utilisateur" }}
+      </button>
+    </div>
+  </div>
+</div>

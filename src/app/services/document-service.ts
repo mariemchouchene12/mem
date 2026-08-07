@@ -40,8 +40,9 @@ getDocumentsByPhase(idPhase: number): Observable<DocumentModel[]> {
 }
 
 deleteDocument(idDocument: number): Observable<any> {
-  return this.http.delete<any>(
-    `${this.documentApi}/${idDocument}`
+  return this.http.delete(
+    `${this.documentApi}/${idDocument}`,
+    { responseType: 'text' }  
   );
 }
 
@@ -143,11 +144,38 @@ getDocumentsGrouped(idPhase: number): Observable<DocumentModeleDTO[]> {
 //     `${environment.apiUrl}/admin/types-projet/${idModele}/validated-documents`
 //   );
 // }
-getValidatedDocuments(idModele: number) {
+getValidatedDocuments(idModele: number, idProjetPhase: number) {
   return this.http.get<any>(
-    `${environment.apiUrl}/admin/types-projet/${idModele}/validated-documents`
+    `${environment.apiUrl}/admin/types-projet/${idModele}/validated-documents?idProjetPhase=${idProjetPhase}`
   );
 }
 
+downloadChatFile(idDocument: number, displayName: string): void {
+  this.http.get(
+    `${environment.apiUrl}/chat/files/by-document/${idDocument}`,
+    { responseType: 'blob' }
+  ).subscribe({
+    next: (blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = displayName;
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+    error: () => alert('Erreur téléchargement fichier chat')
+  });
+}
 
+getDocumentById(id: number) {
+  return this.http.get<DocumentModel>(
+    `${this.documentApi}/${id}`
+  );
+}
+getDocumentImageBlob(idDocument: number): Observable<Blob> {
+  return this.http.get(
+    `${this.documentApi}/${idDocument}/image`,
+    { responseType: 'blob' }
+  );
+}
 }

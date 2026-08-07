@@ -20,8 +20,8 @@
   <!-- RIGHT -->
   <div class="right">
 
-    <div class="notifications">🔔</div>
-
+    <!-- <div class="notifications">🔔</div> -->
+<app-notifications></app-notifications>
     <div class="user-info">
       <div class="name">Chef Projet</div>
       <div class="role">Admin</div>
@@ -73,13 +73,26 @@
     <a routerLink="/dashboard" routerLinkActive="active" class="item">
       <span>🏭</span> Dashboard
     </a>
+       <!-- <a routerLink="/notifications" routerLinkActive="active" class="item">
+      <span>🏭</span> Notifications
+    </a> -->
 
+    <a routerLink="/aiChat" routerLinkActive="active" class="item" 
+   style="position:relative"
+   (click)="resetNotifCount()">
+  <span>💬</span> chat
+  <span *ngIf="notifTacheCount > 0" class="cr-badge">
+    {{ notifTacheCount }}
+  </span>
+</a>
     <div class="divider"></div>
 
     <a *ngIf="authService.isAdmin()" routerLink="/typesProjet" routerLinkActive="active" class="item">
       <span>📄</span> Types
     </a>
-
+  <!-- <a *ngIf="authService.isAdmin()" routerLink="/register" routerLinkActive="active" class="item">
+      <span>📄</span> Inscription
+    </a> -->
     <a routerLink="/admin" routerLinkActive="active" class="item">
       <span>⚙️</span> Admin
     </a>

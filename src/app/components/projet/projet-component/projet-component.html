@@ -5,65 +5,84 @@
   <div class="topbar">
     <div>
       <h2 class="title">Liste des Projets</h2>
-      @if (projets | async; as list) {
-        <p class="subtitle">
-          {{ list.length }} projet{{ list.length > 1 ? 's' : '' }}
-        </p>
-      }
+      <p class="subtitle">
+        {{ filteredProjets.length }} projet{{ filteredProjets.length > 1 ? 's' : '' }}
+      </p>
     </div>
 
     @if (isCommercialOrAdmin()) {
       <button class="btn-new-project" (click)="goToNewProjet()">
-  <span class="icon">➕</span>
-  <span>Nouveau Projet</span>
-</button>
+        <span class="icon">➕</span>
+        <span>Nouveau Projet</span>
+      </button>
     }
   </div>
 
-  @if (projets | async; as list) {
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input
+      type="text"
+      placeholder="Rechercher par nom, référence, client..."
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="onSearchChange()"
+    />
+    @if (searchTerm) {
+      <button class="btn-clear-search" (click)="clearSearch()">✕</button>
+    }
+  </div>
 
-    <div class="timeline">
+  @if (errorMsg) {
+    <p class="error-msg">{{ errorMsg }}</p>
+  }
 
-      @for (p of list; track p.idProjet) {
-
-        <div class="timeline-item">
-
-          <div class="dot" [ngClass]="p.statut"></div>
-          <div class="line"></div>
-
-          <div class="content">
-
-            <div class="header">
-              <h3>{{ p.nomProjet }}</h3>
-
-              <span class="status" [ngClass]="p.statut">
-                {{ p.statut }}
-              </span>
+  @if ((filteredProjets$ | async); as projets) {
+    @if (projets.length === 0) {
+      <p class="no-result">Aucun projet trouvé.</p>
+    } @else {
+      <div class="timeline">
+        @for (p of projets; track p.idProjet) {
+          <div class="timeline-item">
+            <div class="dot" [ngClass]="p.statut"></div>
+            <div class="line"></div>
+            <div class="content">
+              <div class="header">
+                <h3>{{ p.nomProjet }}</h3>
+                <span class="status" [ngClass]="p.statut">{{ p.statut }}</span>
+              </div>
+              <p class="desc">{{ p.description | slice:0:120 }}...</p>
+              <div class="meta">
+                <span>📌 {{ p.reference }}</span>
+                <span>📅 {{ p.dateCreation | date:'dd/MM/yyyy' }}</span>
+                <span>📅 {{ p.dateFin | date:'dd/MM/yyyy' }}</span>
+                <span>👤 {{ p.clientNom }} {{ p.clientPrenom }}</span>
+              </div>
+              <div class="actions">
+                <button (click)="goToDetail(p.idProjet)">Voir détail →</button>
+                <button class="btn-delete" (click)="openDeleteModal(p.idProjet)">🗑</button>
+              </div>
             </div>
-
-            <p class="desc">
-              {{ p.description | slice:0:120 }}...
-            </p>
-
-            <div class="meta">
-              <span>📌 {{ p.reference }}</span>
-              <span>📅 {{ p.dateCreation | date:'dd/MM/yyyy' }}</span>
-              <span>👤 {{ p.clientNom }} {{ p.clientPrenom }}</span>
-            </div>
-
-            <div class="actions">
-              <button (click)="goToDetail(p.idProjet)">Voir détail →</button>
-              <button (click)="openDeleteModal(p.idProjet)">🗑</button>
-            </div>
-
           </div>
-
-        </div>
-
-      }
-
-    </div>
-
+        }
+      </div>
+    }
   }
 
 </div>
+
+<!-- ✅ MODAL SUPPRESSION -->
+@if (showDeleteModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-icon">🗑️</div>
+      <h3>Confirmer la suppression</h3>
+      <p>Êtes-vous sûr de vouloir supprimer ce projet ?<br>Cette action est irréversible.</p>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="closeModal()">Annuler</button>
+        <button class="btn-confirm" (click)="confirmDelete()">Supprimer</button>
+      </div>
+
+    </div>
+  </div>
+}

@@ -1,0 +1,119 @@
+.notif-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.bell-btn {
+  position: relative;
+  background: #f0f2f5;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  transition: background 0.15s;
+}
+.bell-btn:hover { background: #e4e6ea; }
+
+.badge {
+  position: absolute;
+  top: -4px; right: -4px;
+  background: #e41e3f;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 2px solid #fff;
+}
+
+.notif-panel {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  width: 360px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+  border: 1px solid #e4e6ea;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid #e4e6ea;
+}
+.notif-header span {
+  font-size: 18px;
+  font-weight: 700;
+  color: #050505;
+}
+
+.mark-all-btn {
+  background: none;
+  border: none;
+  color: #1877f2;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.mark-all-btn:hover { background: #e7f3ff; }
+
+.notif-empty {
+  padding: 2rem;
+  text-align: center;
+  color: #65676b;
+  font-size: 14px;
+}
+
+.notif-list {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background 0.12s;
+  border-radius: 8px;
+  margin: 2px 6px;
+}
+.notif-item:hover { background: #f2f2f2; }
+.notif-item.unread { background: #e7f3ff; }
+.notif-item.unread:hover { background: #d8eafd; }
+
+.notif-message {
+  font-size: 14px;
+  color: #050505;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.notif-date {
+  font-size: 12px;
+  color: #1877f2;
+  margin-top: 3px;
+  font-weight: 500;
+}
+.notif-item:not(.unread) .notif-date {
+  color: #65676b;
+  font-weight: 400;
+}

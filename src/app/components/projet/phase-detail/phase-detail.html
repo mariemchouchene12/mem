@@ -2,7 +2,7 @@
 
 <div class="detail-container">
 
-  <!-- ========== BANNIÈRE BLOCAGE CR ========== -->
+  <!-- BANNIÈRE BLOCAGE CR -->
   <div *ngIf="isProjectBlocked" class="alert-block">
     <div class="alert-block-icon">🔒</div>
     <div class="alert-block-text">
@@ -12,24 +12,20 @@
     </div>
   </div>
 
-  <!-- ========== ERREUR ========== -->
-  <div *ngIf="errorMsg" class="alert error">
-    {{ errorMsg }}
-  </div>
+  <!-- ERREUR -->
+  <div *ngIf="errorMsg" class="alert error">{{ errorMsg }}</div>
 
-  <!-- ========== TOP BAR ========== -->
+  <!-- TOP BAR -->
   <div class="page-top">
     <div class="crumbs">
       <span class="crumb">Projets</span>
       <span class="sep">›</span>
       <span class="crumb active">Détail Phase</span>
     </div>
-    <button class="btn light" (click)="backToProjet()">
-      ⬅ Retour Projet
-    </button>
+    <button class="btn light" (click)="backToProjet()">⬅ Retour Projet</button>
   </div>
 
-  <!-- ========== PHASES NAVIGATION ========== -->
+  <!-- PHASES NAVIGATION -->
   <div class="card">
     <div class="card-head">
       <div>
@@ -43,17 +39,13 @@
     </div>
 
     <ng-container *ngIf="phases$ | async as phases">
-
-      <div *ngIf="phases.length === 0" class="empty">
-        Aucune phase trouvée
-      </div>
+      <div *ngIf="phases.length === 0" class="empty">Aucune phase trouvée</div>
 
       <div *ngIf="phases.length > 0" class="phases-grid">
-
         <button
           type="button"
           class="phase-chip"
-          *ngFor="let ph of phases; let i = index; trackBy: trackByPhaseId"
+          *ngFor="let ph of phases; trackBy: trackByPhaseId"
           [class.active]="isActive(ph)"
           [class.blocked]="isProjectBlocked"
           [disabled]="isProjectBlocked"
@@ -62,24 +54,18 @@
           <div class="chip-left">
             <span class="chip-index">{{ ph.ordre }}</span>
           </div>
-
           <div class="chip-main">
             <div class="chip-name">{{ ph.nomPhase }}</div>
             <div class="chip-meta">{{ phaseLabel(ph.statut) }}</div>
           </div>
-
-          <!-- Icône cadenas si projet bloqué, sinon badge statut -->
-          <span *ngIf="isProjectBlocked" class="chip-lock" title="Phase bloquée — CR en attente">🔒</span>
+          <span *ngIf="isProjectBlocked"  class="chip-lock" title="Phase bloquée — CR en attente">🔒</span>
           <span *ngIf="!isProjectBlocked" class="chip-badge" [ngClass]="phaseBadgeClass(ph.statut)"></span>
-
         </button>
-
       </div>
-
     </ng-container>
   </div>
 
-  <!-- ========== DETAIL PHASE ========== -->
+  <!-- DETAIL PHASE -->
   <ng-container *ngIf="selectedPhase$ | async as sp; else notFound">
 
     <div class="card phase-detail-card" [class.card-blocked]="isProjectBlocked">
@@ -89,10 +75,8 @@
           <div class="phase-title">
             <span class="phase-num">{{ sp.ordre }}</span>
             <span>{{ sp.nomPhase }}</span>
-            <!-- Badge bloqué à côté du nom de la phase -->
             <span *ngIf="isProjectBlocked" class="badge-blocked">CR EN ATTENTE</span>
           </div>
-
           <div class="phase-sub">
             Statut :
             <span class="status-pill" [ngClass]="phaseBadgeClass(sp.statut)">
@@ -102,15 +86,12 @@
         </div>
 
         <div class="phase-actions">
-          <!-- Bouton "Terminer" masqué si projet bloqué -->
           <button
             class="btn primary"
             *ngIf="sp.statut === 'en_cours' && canTerminatePhase && !isProjectBlocked"
             (click)="terminerPhase()">
             ✔ Terminer cette phase
           </button>
-
-          <!-- Message explicatif si bloqué et que l'utilisateur aurait pu terminer -->
           <span
             *ngIf="sp.statut === 'en_cours' && canTerminatePhase && isProjectBlocked"
             class="blocked-hint">
@@ -121,76 +102,280 @@
 
       <div class="divider"></div>
 
-      <!-- ========== ONGLETS ========== -->
+      <!-- ONGLETS PRINCIPAUX -->
       <div class="phase-navbar">
-        <button
-          class="nav-btn"
-          [class.active]="activeTab === 'documents'"
-          (click)="activeTab = 'documents'">
-          Documents
+        <button class="nav-btn" [class.active]="activeTab === 'documents'" (click)="activeTab = 'documents'">
+          📄 Documents
         </button>
-
-        <button
-          class="nav-btn"
-          [class.active]="activeTab === 'taches'"
-          (click)="activeTab = 'taches'">
-          Tâches
+        <button class="nav-btn" [class.active]="activeTab === 'taches'" (click)="activeTab = 'taches'">
+          ✅ Tâches
         </button>
-
-        <button
-          class="nav-btn"
-          [class.active]="activeTab === 'actions'"
-          (click)="activeTab = 'actions'">
-          Change Request
+        <button class="nav-btn" [class.active]="activeTab === 'cadence'" (click)="activeTab = 'cadence'">
+          🔗 Cadence ERP
+        </button>
+        <button class="nav-btn" [class.active]="activeTab === 'actions'" (click)="activeTab = 'actions'">
+          🔄 Change Request
         </button>
       </div>
 
       <div class="divider"></div>
 
-      <!-- ========== CONTENU ONGLETS ========== -->
+      <!-- CONTENU ONGLETS -->
       <div class="phase-content">
 
-        <!-- Documents -->
-        <!-- Documents -->
-<!-- Documents -->
-<ng-container *ngIf="activeTab === 'documents'">
-  <app-document
-    [phaseId]="sp.idPhase"
-    [isBlocked]="isProjectBlocked"
-    (documentAdded)="onDocumentAdded()">
-  </app-document>
-</ng-container>
+        <!-- ═══════════ DOCUMENTS ═══════════ -->
+        <ng-container *ngIf="activeTab === 'documents'">
+          <app-document
+            [phaseId]="sp.idPhase"
+            [isBlocked]="isProjectBlocked"
+            (documentAdded)="onDocumentAdded()">
+          </app-document>
+        </ng-container>
 
-<!-- Tâches -->
-<ng-container *ngIf="activeTab === 'taches'">
-  <app-tache-component
-    [phaseId]="sp.idPhase"
-    [isBlocked]="isProjectBlocked">
-  </app-tache-component>
-</ng-container>
+        <!-- ═══════════ TÂCHES ═══════════ -->
+        <ng-container *ngIf="activeTab === 'taches'">
+          <app-tache-component
+            [phaseId]="sp.idPhase"
+            [isBlocked]="isProjectBlocked">
+          </app-tache-component>
+        </ng-container>
 
-        <!-- Change Request -->
+        <!-- ═══════════ CADENCE ERP ═══════════ -->
+        <ng-container *ngIf="activeTab === 'cadence'">
+
+          <!-- Sous-navbar Cadence -->
+          <div class="cadence-subnav">
+            <button class="cadence-subnav-btn"
+                    [class.active]="cadenceSubTab === 'devis'"
+                    (click)="cadenceSubTab = 'devis'">
+              📋 Devis
+            </button>
+            <button class="cadence-subnav-btn"
+                    [class.active]="cadenceSubTab === 'commande'"
+                    (click)="cadenceSubTab = 'commande'">
+              📦 Commandes
+            </button>
+            <button class="cadence-subnav-btn"
+                    [class.active]="cadenceSubTab === 'facture'"
+                    (click)="cadenceSubTab = 'facture'">
+              🧾 Factures
+            </button>
+            <button class="cadence-subnav-btn"
+                    [class.active]="cadenceSubTab === 'bon_livraison'"
+                    (click)="cadenceSubTab = 'bon_livraison'">
+              🚚 Bons de livraison
+            </button>
+          </div>
+
+          <!-- ── DEVIS ── -->
+          <ng-container *ngIf="cadenceSubTab === 'devis'">
+            <div class="cadence-devis-section">
+              <div class="cadence-devis-header">
+                <h4>📋 Devis — Cadence ERP</h4>
+                <div class="cadence-search-row">
+                  <input
+                    class="devis-ref-input"
+                    type="text"
+                    placeholder="Référence "
+                    [(ngModel)]="devisRef"
+                    (keyup.enter)="loadTable('DEVIS')" />
+                  <button class="btn light btn-sm"
+                          (click)="loadTable('DEVIS')"
+                          [disabled]="!devisRef.trim()">
+                    🔍 Rechercher
+                  </button>
+                </div>
+              </div>
+
+              <div *ngIf="!devisData" class="cadence-empty cadence-idle">
+                <span class="cadence-idle-icon">📂</span>
+                <p>Entrez une référence et cliquez sur <strong>Rechercher</strong> pour afficher les devis.</p>
+              </div>
+              <div *ngIf="devisData && !devisData.connected" class="cadence-empty cadence-error">
+                ⚠️ Cadence ERP non accessible. Vérifiez la connexion au serveur.
+              </div>
+              <div *ngIf="devisData && devisData.connected && devisData.data.length === 0" class="cadence-empty">
+                Aucun devis trouvé pour <strong>{{ devisRef }}</strong>
+              </div>
+              <div *ngIf="devisData && devisData.connected && devisData.data.length > 0"
+                   class="cadence-table-wrapper">
+                <div class="cadence-result-info">
+                  {{ devisData.data.length }} devis trouvé(s) pour <strong>{{ devisRef }}</strong>
+                </div>
+                <table class="cadence-table">
+                  <thead>
+                    <tr><th *ngFor="let col of columnsOf(devisData)">{{ col }}</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of devisData.data">
+                      <td *ngFor="let col of columnsOf(devisData)">{{ row[col] }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- ── COMMANDES ── -->
+          <ng-container *ngIf="cadenceSubTab === 'commande'">
+            <div class="cadence-devis-section">
+              <div class="cadence-devis-header">
+                <h4>📦 Commandes — Cadence ERP</h4>
+                <div class="cadence-search-row">
+                  <input
+                    class="devis-ref-input"
+                    type="text"
+                    placeholder="Référence "
+                    [(ngModel)]="commandeRef"
+                    (keyup.enter)="loadTable('COMMANDE')" />
+                  <button class="btn light btn-sm"
+                          (click)="loadTable('COMMANDE')"
+                          [disabled]="!commandeRef.trim()">
+                    🔍 Rechercher
+                  </button>
+                </div>
+              </div>
+
+              <div *ngIf="!commandeData" class="cadence-empty cadence-idle">
+                <span class="cadence-idle-icon">📂</span>
+                <p>Entrez une référence et cliquez sur <strong>Rechercher</strong> pour afficher les commandes.</p>
+              </div>
+              <div *ngIf="commandeData && !commandeData.connected" class="cadence-empty cadence-error">
+                ⚠️ Cadence ERP non accessible. Vérifiez la connexion au serveur.
+              </div>
+              <div *ngIf="commandeData && commandeData.connected && commandeData.data.length === 0" class="cadence-empty">
+                Aucune commande trouvée pour <strong>{{ commandeRef }}</strong>
+              </div>
+              <div *ngIf="commandeData && commandeData.connected && commandeData.data.length > 0"
+                   class="cadence-table-wrapper">
+                <div class="cadence-result-info">
+                  {{ commandeData.data.length }} commande(s) trouvée(s) pour <strong>{{ commandeRef }}</strong>
+                </div>
+                <table class="cadence-table">
+                  <thead>
+                    <tr><th *ngFor="let col of columnsOf(commandeData)">{{ col }}</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of commandeData.data">
+                      <td *ngFor="let col of columnsOf(commandeData)">{{ row[col] }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- ── FACTURES ── -->
+          <ng-container *ngIf="cadenceSubTab === 'facture'">
+            <div class="cadence-devis-section">
+              <div class="cadence-devis-header">
+                <h4>🧾 Factures — Cadence ERP</h4>
+                <div class="cadence-search-row">
+                  <input
+                    class="devis-ref-input"
+                    type="text"
+                    placeholder="Référence "
+                    [(ngModel)]="factureRef"
+                    (keyup.enter)="loadTable('SAISIE_VENTE_FACTURE')" />
+                  <button class="btn light btn-sm"
+                          (click)="loadTable('SAISIE_VENTE_FACTURE')"
+                          [disabled]="!factureRef.trim()">
+                    🔍 Rechercher
+                  </button>
+                </div>
+              </div>
+
+              <div *ngIf="!factureData" class="cadence-empty cadence-idle">
+                <span class="cadence-idle-icon">📂</span>
+                <p>Entrez une référence et cliquez sur <strong>Rechercher</strong> pour afficher les factures.</p>
+              </div>
+              <div *ngIf="factureData && !factureData.connected" class="cadence-empty cadence-error">
+                ⚠️ Cadence ERP non accessible. Vérifiez la connexion au serveur.
+              </div>
+              <div *ngIf="factureData && factureData.connected && factureData.data.length === 0" class="cadence-empty">
+                Aucune facture trouvée pour <strong>{{ factureRef }}</strong>
+              </div>
+              <div *ngIf="factureData && factureData.connected && factureData.data.length > 0"
+                   class="cadence-table-wrapper">
+                <div class="cadence-result-info">
+                  {{ factureData.data.length }} facture(s) trouvée(s) pour <strong>{{ factureRef }}</strong>
+                </div>
+                <table class="cadence-table">
+                  <thead>
+                    <tr><th *ngFor="let col of columnsOf(factureData)">{{ col }}</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of factureData.data">
+                      <td *ngFor="let col of columnsOf(factureData)">{{ row[col] }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- ── BONS DE LIVRAISON ── -->
+          <ng-container *ngIf="cadenceSubTab === 'bon_livraison'">
+            <div class="cadence-devis-section">
+              <div class="cadence-devis-header">
+                <h4>🚚 Bons de livraison — Cadence ERP</h4>
+                <div class="cadence-search-row">
+                  <input
+                    class="devis-ref-input"
+                    type="text"
+                    placeholder="Référence "
+                    [(ngModel)]="bonLivraisonRef"
+                    (keyup.enter)="loadTable('BON_DE_LIVRAISON')" />
+                  <button class="btn light btn-sm"
+                          (click)="loadTable('BON_DE_LIVRAISON')"
+                          [disabled]="!bonLivraisonRef.trim()">
+                    🔍 Rechercher
+                  </button>
+                </div>
+              </div>
+
+              <div *ngIf="!bonLivraisonData" class="cadence-empty cadence-idle">
+                <span class="cadence-idle-icon">📂</span>
+                <p>Entrez une référence et cliquez sur <strong>Rechercher</strong> pour afficher les bons de livraison.</p>
+              </div>
+              <div *ngIf="bonLivraisonData && !bonLivraisonData.connected" class="cadence-empty cadence-error">
+                ⚠️ Cadence ERP non accessible. Vérifiez la connexion au serveur.
+              </div>
+              <div *ngIf="bonLivraisonData && bonLivraisonData.connected && bonLivraisonData.data.length === 0" class="cadence-empty">
+                Aucun bon de livraison trouvé pour <strong>{{ bonLivraisonRef }}</strong>
+              </div>
+              <div *ngIf="bonLivraisonData && bonLivraisonData.connected && bonLivraisonData.data.length > 0"
+                   class="cadence-table-wrapper">
+                <div class="cadence-result-info">
+                  {{ bonLivraisonData.data.length }} bon(s) de livraison trouvé(s) pour <strong>{{ bonLivraisonRef }}</strong>
+                </div>
+                <table class="cadence-table">
+                  <thead>
+                    <tr><th *ngFor="let col of columnsOf(bonLivraisonData)">{{ col }}</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of bonLivraisonData.data">
+                      <td *ngFor="let col of columnsOf(bonLivraisonData)">{{ row[col] }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ng-container>
+
+        </ng-container>
+        <!-- ═══════════ FIN CADENCE ERP ═══════════ -->
+
+        <!-- ═══════════ CHANGE REQUEST ═══════════ -->
         <ng-container *ngIf="activeTab === 'actions'">
 
-          <!-- Formulaire CR : affiché seulement si pas déjà bloqué -->
           <div class="cr-form" *ngIf="!isProjectBlocked">
             <h3>Créer une Change Request</h3>
             <p class="cr-info">
               ⚠️ L'envoi d'une Change Request bloquera toutes les phases du projet jusqu'à validation.
             </p>
-
-            <input
-              type="text"
-              placeholder="Titre"
-              [(ngModel)]="cr.title"
-            />
-
-            <textarea
-              rows="5"
-              placeholder="Description"
-              [(ngModel)]="cr.description">
-            </textarea>
-
+            <input type="text" placeholder="Titre" [(ngModel)]="cr.title" />
+            <textarea rows="5" placeholder="Description" [(ngModel)]="cr.description"></textarea>
             <button
               class="btn primary"
               [disabled]="!cr.title || !cr.description"
@@ -199,7 +384,6 @@
             </button>
           </div>
 
-          <!-- Message si CR déjà en attente -->
           <div class="cr-pending-info" *ngIf="isProjectBlocked">
             <div class="cr-pending-icon">⏳</div>
             <h4>Change Request en attente</h4>
@@ -213,7 +397,6 @@
         </ng-container>
 
       </div>
-
     </div>
   </ng-container>
 
@@ -224,185 +407,3 @@
   </ng-template>
 
 </div>
-<!-- 
-<app-sidebar></app-sidebar>
-
-<div class="detail-container">
-
-
-  <div *ngIf="errorMsg" class="alert error">
-    {{ errorMsg }}
-  </div>
-
-  <div class="page-top">
-    <div class="crumbs">
-      <span class="crumb">Projets</span>
-      <span class="sep">›</span>
-      <span class="crumb active">Détail Phase</span>
-    </div>
-
-    <button class="btn light" (click)="backToProjet()">
-      ⬅ Retour Projet
-    </button>
-  </div>
-
-
-  <div class="card">
-
-    <div class="card-head">
-      <div>
-        <h3 class="card-title">Phases</h3>
-        <div class="card-sub">
-          <ng-container *ngIf="phases$ | async as phases">
-            {{ phases.length }} phase(s)
-          </ng-container>
-        </div>
-      </div>
-    </div>
-
-    <ng-container *ngIf="phases$ | async as phases">
-
-
-      <div *ngIf="phases.length === 0" class="empty">
-        Aucune phase trouvée
-      </div>
-
-      <div *ngIf="phases.length > 0" class="phases-grid">
-
-        <button
-  type="button"
-  class="phase-chip"
-  *ngFor="let ph of phases; let i = index; trackBy: trackByPhaseId"
-  [class.active]="isActive(ph)"
-
-  (click)="goToPhase(ph)">
-
-  <div class="chip-left">
-    <span class="chip-index">{{ ph.ordre }}</span>
-  </div>
-
-  <div class="chip-main">
-    <div class="chip-name">{{ ph.nomPhase }}</div>
-    <div class="chip-meta">{{ phaseLabel(ph.statut) }}</div>
-  </div>
-
-  <span class="chip-badge" [ngClass]="phaseBadgeClass(ph.statut)"></span>
-
-</button>
-
-      </div>
-
-    </ng-container>
-
-  </div>
-
-  <ng-container *ngIf="selectedPhase$ | async as sp; else notFound">
-
-    <div class="card phase-detail-card">
-
-
-      <div class="phase-detail-head">
-        <div>
-          <div class="phase-title">
-            <span class="phase-num">{{ sp.ordre }}</span>
-            <span>{{ sp.nomPhase }}</span>
-          </div>
-
-          <div class="phase-sub">
-            Statut :
-            <span class="status-pill" [ngClass]="phaseBadgeClass(sp.statut)">
-              {{ phaseLabel(sp.statut) }}
-            </span>
-          </div>
-        </div>
-
-   
-        <div class="phase-actions">
-          <button
-            class="btn primary"
-            *ngIf="sp.statut === 'en_cours' && canTerminatePhase"
-            (click)="terminerPhase()">
-            ✔ Terminer cette phase
-          </button>
-        </div>
-      </div>
-
-      <div class="divider"></div>
-
-  
-      <div class="phase-navbar">
-        <button
-          class="nav-btn"
-          [class.active]="activeTab === 'documents'"
-          (click)="activeTab = 'documents'">
-          Documents
-        </button>
-
-        <button
-          class="nav-btn"
-          [class.active]="activeTab === 'taches'"
-          (click)="activeTab = 'taches'">
-          Tâches
-        </button>
-
-       <button class="nav-btn" [class.active]="activeTab === 'actions'" (click)="activeTab = 'actions'">
-    Change Request
-  </button>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="phase-content">
-
-
-        <ng-container *ngIf="activeTab === 'documents'">
-          <app-document
-            [phaseId]="sp.idPhase"
-            (documentAdded)="onDocumentAdded()">
-          </app-document>
-        </ng-container>
-
-  
-        <ng-container *ngIf="activeTab === 'taches'">
-          <app-tache-component [phaseId]="sp.idPhase"></app-tache-component>
-        </ng-container>
-
-   
-       <ng-container *ngIf="activeTab === 'actions'">
-  <div class="cr-form">
-    <h3>Créer Change Request</h3>
-
-    <input
-      type="text"
-      placeholder="Titre"
-      [(ngModel)]="cr.title"
-    />
-
-    <textarea
-      rows="5"
-      placeholder="Description"
-      [(ngModel)]="cr.description">
-    </textarea>
-
- 
-    <button class="btn primary" (click)="submitCR()">
-      Envoyer Change Request
-    </button>
-  </div>
-</ng-container>
-
-      </div>
-
-    </div>
-  </ng-container>
-
-
-  <ng-template #notFound>
-    <div class="card">
-      <div class="empty">
-        Phase introuvable
-      </div>
-    </div>
-  </ng-template>
-
-</div> -->

@@ -20,6 +20,7 @@ email = '';
   private router = inject(Router)
   constructor( ) {}
 
+  
   submit() {
     this.loading = true;
     this.errorMsg = '';
@@ -29,10 +30,10 @@ email = '';
         this.loading = false;
         this.router.navigate(['/accueil']);
       },
-      error: () => {
-        this.loading = false;
-        this.errorMsg = 'Email ou mot de passe incorrect';
-      }
+      error: (err) => {
+  this.loading = false;
+  this.errorMsg = err.error;
+}
     });
   }
 }

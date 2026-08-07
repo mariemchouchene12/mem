@@ -1,4 +1,3 @@
-
 <app-sidebar></app-sidebar>
 
 <div class="container">
@@ -14,7 +13,22 @@
 
     <!-- HEADER -->
     <div class="header-card">
-      <h2 class="title-projet">{{ tp.libelle }}</h2>
+
+      <div class="title-edit-wrap" *ngIf="!editingTitle">
+        <h2 class="title-projet">{{ tp.libelle }}</h2>
+        <button class="btn-icon-edit" (click)="startEditTitle()" title="Modifier le libellé">✏️</button>
+      </div>
+
+      <div class="title-edit-wrap" *ngIf="editingTitle">
+        <input class="input input-title"
+          [(ngModel)]="editedLibelle"
+          name="editedLibelle"
+          (keyup.enter)="saveTitle()"
+          (keyup.escape)="cancelEditTitle()"
+          autofocus>
+        <button class="btn-icon-save" (click)="saveTitle()" title="Enregistrer">✔</button>
+        <button class="btn-icon-cancel" (click)="cancelEditTitle()" title="Annuler">✖</button>
+      </div>
 
       <button class="btn-back" (click)="goBack()">
         ← Liste des types
@@ -86,39 +100,56 @@
       <h3 class="section-title">📌 Phases du projet</h3>
 
       <!-- STEPPER -->
- <div class="stepper-wrap">
-  <ng-container *ngFor="let group of groupedPhases; let last = last">
+      <div class="stepper-wrap">
+        <ng-container *ngFor="let group of groupedPhases; let last = last">
 
-    <div class="phase-simple" *ngIf="group.length === 1">
-      <div class="phase-circle">{{ group[0].ordre }}</div>
-      <div class="phase-label">{{ group[0].nomPhase }}</div>
-    </div>
+          <div class="phase-simple" *ngIf="group.length === 1">
+            <div class="phase-circle">{{ group[0].ordre }}</div>
+            <div class="phase-label">{{ group[0].nomPhase }}</div>
+          </div>
 
-    <div style="position:relative;display:flex;flex-direction:column;gap:6px;" *ngIf="group.length > 1">
-      <div class="parallel-label">Parallèle</div>
-      <div class="parallel-block">
-        <div class="parallel-bracket"></div>
-        <div class="parallel-bracket-right"></div>
-        <div class="phase-parallel-item" *ngFor="let p of group">
-          <div class="phase-circle">{{ p.ordre }}</div>
-          <div class="phase-label">{{ p.nomPhase }}</div>
-        </div>
+          <div style="position:relative;display:flex;flex-direction:column;gap:6px;" *ngIf="group.length > 1">
+            <div class="parallel-label">Parallèle</div>
+            <div class="parallel-block">
+              <div class="parallel-bracket"></div>
+              <div class="parallel-bracket-right"></div>
+              <div class="phase-parallel-item" *ngFor="let p of group">
+                <div class="phase-circle">{{ p.ordre }}</div>
+                <div class="phase-label">{{ p.nomPhase }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="arrow-sep" *ngIf="!last">
+            <div class="arrow-line"></div>
+            <div class="arrow-head"></div>
+          </div>
+
+        </ng-container>
       </div>
-    </div>
 
-    <div class="arrow-sep" *ngIf="!last">
-      <div class="arrow-line"></div>
-      <div class="arrow-head"></div>
-    </div>
-
-  </ng-container>
-</div>
       <!-- LIST PHASES -->
       <div *ngFor="let p of tp.phasesModele; let i = index"
            class="phase-card">
 
         <div class="phase-header">
-          <h4>{{ p.nomPhase }}</h4>
+
+          <div class="phase-title-edit-wrap" *ngIf="editingPhaseId !== p.idPhase">
+            <h4>{{ p.nomPhase }}</h4>
+            <button class="btn-icon-edit" (click)="startEditPhase(p)" title="Renommer la phase">✏️</button>
+          </div>
+
+          <div class="phase-title-edit-wrap" *ngIf="editingPhaseId === p.idPhase">
+            <input class="input input-inline"
+              [(ngModel)]="editedPhaseName"
+              [name]="'editedPhase' + p.idPhase"
+              (keyup.enter)="saveNomPhase(p)"
+              (keyup.escape)="cancelEditPhase()"
+              autofocus>
+            <button class="btn-icon-save" (click)="saveNomPhase(p)" title="Enregistrer">✔</button>
+            <button class="btn-icon-cancel" (click)="cancelEditPhase()" title="Annuler">✖</button>
+          </div>
+
           <span class="order">#{{ p.ordre }}</span>
         </div>
 
@@ -129,7 +160,21 @@
           <ul>
             <li *ngFor="let d of p.documentsModele">
 
-              <span>📄 {{ d.nomDocument }}</span>
+              <div class="doc-edit-wrap" *ngIf="editingDocId !== d.idDocumentModele">
+                <span>📄 {{ d.nomDocument }}</span>
+                <button class="btn-icon-edit" (click)="startEditDoc(d)" title="Renommer le document">✏️</button>
+              </div>
+
+              <div class="doc-edit-wrap" *ngIf="editingDocId === d.idDocumentModele">
+                <input class="input input-inline"
+                  [(ngModel)]="editedDocName"
+                  [name]="'editedDoc' + d.idDocumentModele"
+                  (keyup.enter)="saveNomDocument(i, d)"
+                  (keyup.escape)="cancelEditDoc()"
+                  autofocus>
+                <button class="btn-icon-save" (click)="saveNomDocument(i, d)" title="Enregistrer">✔</button>
+                <button class="btn-icon-cancel" (click)="cancelEditDoc()" title="Annuler">✖</button>
+              </div>
 
               <button class="btn-delete-doc"
                       (click)="supprimerDocumentModele(i, d)">

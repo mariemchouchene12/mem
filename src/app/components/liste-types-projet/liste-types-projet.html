@@ -58,6 +58,12 @@
               (click)="goToDetail(tp.idTypeProjet)">
               Gérer
             </button>
+           <button
+  class="btn-delete"
+  (click)="supprimerTypeProjet(tp.idTypeProjet, tp.libelle)">
+  <span class="icon">🗑</span>
+  Supprimer
+</button>
           </td>
 
         </tr>

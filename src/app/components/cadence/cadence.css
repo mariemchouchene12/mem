@@ -1,0 +1,262 @@
+.cad-wrap {
+  background: #0c1929;
+  border: 1px solid #1a3350;
+  border-radius: 10px;
+  padding: 18px;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  color: #b8cfe0;
+  font-size: 13px;
+  margin-top: 16px;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.cad-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.cad-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #5bc4e8;
+}
+.cad-title i { font-size: 16px; }
+
+.cad-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.cad-badge.on  { background: #0a2e1a; color: #4ade80; }
+.cad-badge.off { background: #2e1010; color: #f87171; }
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ── Controls ───────────────────────────────────────────── */
+.cad-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  background: #0f2236;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ctrl-group.small { width: 80px; }
+.ctrl-group label {
+  font-size: 10px;
+  color: #5e8cb0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.opt { color: #3d607a; font-size: 9px; }
+
+.input-row  { display: flex; gap: 6px; }
+.filter-row { display: flex; gap: 6px; }
+.filter-row input:first-child,
+.filter-row input:last-child { flex: 2; }
+
+select, input {
+  background: #0c1929;
+  border: 1px solid #1e3d5c;
+  color: #b8cfe0;
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  min-width: 0;
+}
+select:focus, input:focus { border-color: #5bc4e8; }
+.custom-input { width: 130px; }
+.op-select    { width: 70px; }
+.limit-input  { width: 70px; }
+
+.cad-btn {
+  background: #1a4a70;
+  border: 1px solid #2a6090;
+  color: #7ecef0;
+  padding: 7px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  align-self: flex-end;
+  transition: background 0.15s;
+}
+.cad-btn:hover:not(:disabled) { background: #225a86; }
+.cad-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* ── Summary ─────────────────────────────────────────────── */
+.cad-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sum-chip {
+  background: #101f30;
+  border: 1px solid #1a3350;
+  border-radius: 6px;
+  padding: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sum-label { font-size: 9px; color: #3d607a; text-transform: uppercase; }
+.sum-val   { font-size: 14px; font-weight: 600; color: #e2e8f0; }
+.sum-val.teal  { color: #5bc4e8; font-size: 12px; }
+.sum-val.amber { color: #f59e0b; }
+
+/* ── States ──────────────────────────────────────────────── */
+.cad-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0;
+  color: #5bc4e8;
+}
+.spin {
+  width: 16px; height: 16px;
+  border: 2px solid #1a3350;
+  border-top-color: #5bc4e8;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.cad-error {
+  background: #2e0f0f;
+  border: 1px solid #7f1d1d;
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: #f87171;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cad-empty {
+  text-align: center;
+  padding: 20px;
+  color: #3d607a;
+}
+
+/* ── Search bar ──────────────────────────────────────────── */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.search-icon { color: #3d607a; font-size: 14px; }
+.search-input { flex: 1; }
+.row-count { font-size: 11px; color: #3d607a; white-space: nowrap; }
+
+/* ── Table ───────────────────────────────────────────────── */
+.table-scroll { overflow-x: auto; }
+
+.cad-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  min-width: 600px;
+}
+.cad-table th {
+  background: #101f30;
+  color: #5bc4e8;
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid #1a3350;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.cad-table th:hover   { background: #132840; }
+.cad-table th.sorted  { color: #f59e0b; }
+.cad-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #0c1929;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cad-table tr:hover td { background: #101f30; }
+
+.num-cell { text-align: right; color: #f59e0b; }
+.ref-cell { color: #5bc4e8; font-weight: 600; }
+
+/* ── Pagination ──────────────────────────────────────────── */
+.cad-pagination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  color: #3d607a;
+  font-size: 11px;
+}
+.cad-pagination button {
+  background: #101f30;
+  border: 1px solid #1a3350;
+  color: #5bc4e8;
+  width: 28px; height: 28px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cad-pagination button:disabled { opacity: 0.3; cursor: default; }
+.page-info { margin-left: auto; }
+.suggestions-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  background: var(--bg-card, #1e2a3a);
+  border: 1px solid var(--teal, #0d9488);
+  border-radius: 6px;
+  margin: 2px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.suggestions-dropdown li {
+  padding: 7px 14px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-primary, #e2e8f0);
+  transition: background 0.15s;
+}
+
+.suggestions-dropdown li:hover {
+  background: var(--teal, #0d9488);
+  color: #fff;
+}

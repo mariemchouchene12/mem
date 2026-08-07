@@ -132,7 +132,10 @@
 .chat-panel {
   flex: 1;
   min-width: 0;
-  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 70px;
 }
 
 .no-chat {
@@ -377,4 +380,63 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+/* ================= PROJECT SELECT MODERN ================= */
+.projet-select-wrapper {
+  margin-bottom: 14px;
+}
+
+.select-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #ffffff, #f1f5ff);
+  border: 1px solid #e5edff;
+  padding: 10px 12px;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.select-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.12);
+}
+
+.select-icon {
+  font-size: 16px;
+  background: #e0eaff;
+  padding: 6px 8px;
+  border-radius: 10px;
+}
+
+.projet-select {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.select-arrow {
+  font-size: 14px;
+  color: #64748b;
+  pointer-events: none;
+}
+
+/* hover focus effect */
+.select-card:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59,130,246,0.12);
+}
+app-chat-component {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }

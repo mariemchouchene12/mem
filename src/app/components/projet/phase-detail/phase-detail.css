@@ -427,3 +427,33 @@
   font-size: 0.9rem;
   font-weight: 500;
 }
+.cadence-devis-section {
+  margin-top: 2rem;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 1.5rem;
+}
+.cadence-devis-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.cadence-devis-header h4 { margin: 0; font-size: 1rem; font-weight: 600; }
+.devis-ref-input {
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  width: 200px;
+}
+.btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+.cadence-loading, .cadence-empty { color: #94a3b8; font-size: 0.9rem; padding: 1rem 0; }
+.cadence-table-wrapper { overflow-x: auto; }
+.cadence-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.cadence-table th {
+  background: #f8fafc; padding: 8px 12px;
+  text-align: left; font-weight: 600;
+  color: #475569; border-bottom: 2px solid #e2e8f0;
+}
+.cadence-table td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+.cadence-table tbody tr:hover { background: #f8fafc; }

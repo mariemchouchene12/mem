@@ -393,3 +393,61 @@ li {
   border-bottom: 5px solid transparent;
   border-left: 8px solid #d1d5db;
 }
+.title-edit-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.phase-title-edit-wrap,
+.doc-edit-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-title {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  padding: 4px 10px;
+}
+
+.input-inline {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.95rem;
+  padding: 4px 8px;
+  min-width: 160px;
+}
+
+.btn-icon-edit,
+.btn-icon-save,
+.btn-icon-cancel {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+
+.btn-icon-edit:hover {
+  background: rgba(0, 128, 128, 0.12); /* teal */
+}
+
+.btn-icon-save {
+  color: #0f766e; /* teal */
+}
+
+.btn-icon-save:hover {
+  background: rgba(15, 118, 110, 0.15);
+}
+
+.btn-icon-cancel {
+  color: #b45309; /* amber/dark */
+}
+
+.btn-icon-cancel:hover {
+  background: rgba(180, 83, 9, 0.15);
+}

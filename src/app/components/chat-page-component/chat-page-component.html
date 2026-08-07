@@ -4,47 +4,83 @@
 
   <!-- LEFT PANEL -->
   <div class="users-panel">
+
+    <!-- ✅ STEP 1 : Sélectionner projet -->
     <div class="users-header">
+      <h3>Projet</h3>
+    </div>
+
+   <div class="projet-select-wrapper">
+  <div class="select-card">
+    
+    <div class="select-icon">📁</div>
+
+    <select (change)="selectProjet(projets[$any($event.target).value])"
+            class="projet-select">
+      <option value="" disabled selected>-- Choisir un projet --</option>
+      <option *ngFor="let p of projets; let i = index" [value]="i">
+        {{ p.nomProjet }}
+      </option>
+    </select>
+
+    <div class="select-arrow">⌄</div>
+
+  </div>
+</div>
+
+    <!-- ✅ STEP 2 : Sélectionner user (après projet choisi) -->
+    <div class="users-header" style="margin-top: 16px;">
       <h3>Messages</h3>
       <span>{{ users.length }} discussions</span>
     </div>
 
-    <div *ngIf="users.length === 0" class="empty">
-      Aucun utilisateur disponible
+    <div *ngIf="!selectedProjet" class="empty">
+      Sélectionne un projet d'abord
     </div>
 
-    <div
-      *ngFor="let u of users"
-      class="user-item"
-      [class.active]="selectedUser?.id === u.id"
-      (click)="selectUser(u)">
+    <ng-container *ngIf="selectedProjet">
 
-      <div class="user-avatar">
-        {{ u.nom[0].toUpperCase() }}{{ u.prenom[0].toUpperCase() }}
+      <div *ngIf="users.length === 0" class="empty">
+        Aucun utilisateur disponible
       </div>
 
-      <div class="user-info">
-        <div class="user-name">{{ u.nom }} {{ u.prenom }}</div>
-        <div class="user-role">{{ u.role }}</div>
+      <div
+        *ngFor="let u of users"
+        class="user-item"
+        [class.active]="selectedUser?.id === u.id"
+        (click)="selectUser(u)">
+
+        <div class="user-avatar">
+          {{ u.nom[0].toUpperCase() }}{{ u.prenom[0].toUpperCase() }}
+        </div>
+
+        <div class="user-info">
+          <div class="user-name">{{ u.nom }} {{ u.prenom }}</div>
+          <div class="user-role">{{ u.role }}</div>
+        </div>
+
+        <div class="user-status"></div>
       </div>
 
-      <div class="user-status"></div>
-    </div>
+    </ng-container>
   </div>
 
   <!-- RIGHT PANEL -->
   <div class="chat-panel">
 
+    <!-- ✅ canChat garantit projetId et receiverId non-undefined -->
     <app-chat-component
-      *ngIf="selectedUser"
-      [receiverId]="selectedUser.id"
-      [receiverName]="selectedUser.nom + ' ' + selectedUser.prenom">
+      *ngIf="canChat"
+      [receiverId]="selectedUser!.id"
+      [receiverName]="selectedUser!.nom + ' ' + selectedUser!.prenom"
+      [projetId]="selectedProjet!.idProjet">
     </app-chat-component>
 
-    <div *ngIf="!selectedUser" class="no-chat">
+    <div *ngIf="!canChat" class="no-chat">
       <div class="no-chat-icon">💬</div>
       <h2>Bienvenue dans votre messagerie</h2>
-      <p>Sélectionne une conversation pour commencer à discuter</p>
+      <p *ngIf="!selectedProjet">Sélectionne un projet pour commencer</p>
+      <p *ngIf="selectedProjet && !selectedUser">Sélectionne un utilisateur</p>
     </div>
 
   </div>

@@ -13,11 +13,7 @@
         <p>Veuillez vous connecter à votre compte</p>
       </div>
 
-      @if (errorMsg) {
-        <div class="alert error">
-          {{ errorMsg }}
-        </div>
-      }
+   
 
       <!-- Email -->
       <div class="field">
@@ -31,9 +27,15 @@
         <input [(ngModel)]="password" type="password" placeholder="Mot de passe" />
       </div>
 
-      <div class="forgot">
+         @if (errorMsg) {
+        <div class="alert error">
+          {{ errorMsg }}
+        </div>
+      }
+
+      <!-- <div class="forgot">
         <a href="#">Mot de passe oublié ?</a>
-      </div>
+      </div> -->
 
       <button class="btn-login" (click)="submit()" [disabled]="loading">
         {{ loading ? 'Connexion en cours...' : 'Se connecter' }}

@@ -1,0 +1,292 @@
+<div class="document-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <h2 class="page-title">📂 Gestion des documents</h2>
+  </div>
+
+  <!-- NAVBAR -->
+  <div class="doc-navbar-fixed" *ngIf="documentsModele.length > 0">
+
+    <div class="doc-navbar-title">
+      📌 Documents nécessaires pour cette phase
+    </div>
+
+    <div class="doc-tabs">
+
+      <!-- PHASE DOCUMENTS -->
+      <span
+        class="doc-tab"
+        *ngFor="let doc of documentsModele; let i = index"
+        [class.active]="selectedMainTab === 'required' && selectedDocIndex === i"
+        (click)="selectedMainTab='required'; selectDocTab(i)">
+        📄 {{ doc.nom }}
+      </span>
+
+      <!-- CHAT -->
+      <span
+        class="doc-tab chat-tab"
+        [class.active]="selectedMainTab === 'chat'"
+        (click)="selectedMainTab='chat'; loadChatDocuments()">
+
+        💬 Chat documents
+        <span class="chat-count">
+          ({{ chatDocuments.length }})
+        </span>
+
+      </span>
+
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div *ngIf="errorMsg" class="alert alert-error">
+    ⚠️ {{ errorMsg }}
+  </div>
+
+  <div *ngIf="successMsg" class="alert alert-success">
+    ✅ {{ successMsg }}
+  </div>
+
+  <!-- BLOCK UPLOAD -->
+  <div *ngIf="isBlocked && canUpload()" class="upload-blocked-banner">
+    🔒 Upload désactivé — validation en attente
+  </div>
+
+  <!-- ===================== FORM ===================== -->
+  <div class="form-card"
+    *ngIf="selectedMainTab==='required' && canUpload() && !isBlocked">
+
+    <div class="form-header">
+      <h3>➕ Nouveau document</h3>
+
+      <p>
+        Document :
+        <strong>{{ documentsModele[selectedDocIndex]?.nom }}</strong>
+      </p>
+    </div>
+
+    <div class="form-body">
+
+      <div class="form-group">
+        <label>📁 Fichier</label>
+        <input type="file" (change)="onFileSelected($event)">
+      </div>
+
+      <div class="form-group">
+        <label>💬 Commentaire</label>
+        <textarea [(ngModel)]="commentaire"></textarea>
+      </div>
+
+      <button class="btn btn-primary full-btn"
+        (click)="createDocument()"
+        [disabled]="uploading">
+
+        {{ uploading ? '⏳ Création...' : '🚀 Créer document' }}
+
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ===================== CHAT ===================== -->
+  <div class="panel" *ngIf="selectedMainTab==='chat'">
+
+    <div class="panel-header">
+      <h3>💬 Documents chat</h3>
+      <span class="badge">{{ chatDocuments.length }}</span>
+    </div>
+
+    <div class="empty-state" *ngIf="!chatDocuments?.length">
+      Aucun document chat
+    </div>
+
+    <table class="doc-table" *ngIf="chatDocuments.length > 0">
+
+      <thead>
+        <tr>
+          <th>Réf</th>
+          <th>Nom</th>
+          <th>Type</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let doc of chatDocuments">
+
+          <td>{{ doc.reference }}</td>
+          <td>📄 {{ doc.nomDocument }}</td>
+          <td>{{ doc.type }}</td>
+
+          <td>
+            <span class="status-badge"
+              [ngClass]="{
+                'status-valid': doc.statut === 'VALIDE',
+                'status-pending': doc.statut !== 'VALIDE'
+              }">
+              {{ doc.statut || 'EN ATTENTE' }}
+            </span>
+          </td>
+
+          <td>
+
+            <button class="icon-btn" (click)="selectDocument(doc.idDocument)">
+              📑
+            </button>
+
+            <button class="icon-btn" (click)="downloadDocument(doc)">
+              ⬇
+            </button>
+
+            <button class="icon-btn btn-delete"
+              *ngIf="isPlanificateur() && !isBlocked"
+              (click)="deleteDocument(doc.idDocument)">
+              🗑
+            </button>
+
+          </td>
+
+        </tr>
+      </tbody>
+
+    </table>
+  </div>
+
+  <!-- ===================== PHASE DOCUMENTS ===================== -->
+  <div *ngIf="selectedMainTab==='required'">
+
+    <!-- TABS BUREAU -->
+    <div class="doc-tabs second-tabs" *ngIf="isBureauEtude()">
+
+      <span class="doc-tab"
+        [class.active]="selectedBureauTab==='all'"
+        (click)="selectBureauTab('all')">
+        📁 Tous
+      </span>
+
+      <span class="doc-tab"
+        [class.active]="selectedBureauTab==='validated'"
+        (click)="selectBureauTab('validated')">
+        📊 Validés
+      </span>
+
+    </div>
+
+    <!-- LISTE DOCUMENTS -->
+    <div class="panel"
+      *ngIf="isAdmin() || isPlanificateur() || (isBureauEtude() && selectedBureauTab==='all')">
+
+      <h3>📁 Documents</h3>
+
+      <div class="empty-state" *ngIf="!filteredDocuments?.length">
+        Aucun document
+      </div>
+
+      <table class="doc-table" *ngIf="filteredDocuments.length > 0">
+
+        <thead>
+          <tr>
+            <th>Réf</th>
+            <th>Nom</th>
+            <th>Type</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let doc of filteredDocuments">
+
+            <td>{{ doc.reference }}</td>
+            <td>{{ doc.nomDocument }}</td>
+            <td>{{ doc.type }}</td>
+
+            <td>
+              <button class="icon-btn view-btn"
+  (click)="selectD(doc.idDocument)">
+  👁 
+</button>
+
+              <button class="icon-btn" (click)="selectDocument(doc.idDocument)">
+                📑
+              </button>
+
+              <button class="icon-btn" (click)="downloadDocument(doc)">
+                ⬇
+              </button>
+
+              <button class="icon-btn btn-delete"
+                *ngIf="isPlanificateur() && !isBlocked"
+                (click)="deleteDocument(doc.idDocument)">
+                🗑
+              </button>
+
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- VALIDATED -->
+    <div class="panel"
+      *ngIf="isAdmin() || (isBureauEtude() && selectedBureauTab==='validated') || isOtherUser()">
+
+      <h3>📊 Documents validés</h3>
+
+      <div class="empty-state" *ngIf="!validatedDocuments?.length">
+        Aucun document validé
+      </div>
+
+      <table class="doc-table" *ngIf="validatedDocuments.length > 0">
+
+        <thead>
+          <tr>
+            <th>Réf</th>
+            <th>Nom</th>
+            <th>Type</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let doc of validatedDocuments">
+
+            <td>{{ doc.reference }}</td>
+            <td>{{ doc.nomDocument }}</td>
+            <td>{{ doc.type }}</td>
+
+            <td>
+
+              <button class="icon-btn" (click)="selectDocument(doc.idDocument)">
+                📑
+              </button>
+
+              <button class="icon-btn" (click)="downloadDocument(doc)">
+                ⬇
+              </button>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- VERSION COMPONENT -->
+  <app-document-version
+    *ngIf="selectedDocumentId"
+    [documentId]="selectedDocumentId"
+    [canAddVersion]="canUpload() && !isBlocked">
+  </app-document-version>
+
+</div>

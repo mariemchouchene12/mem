@@ -2,108 +2,234 @@
 
 <div class="page">
 
-  <!-- TOPBAR -->
+  <!-- HEADER -->
   <div class="topbar">
 
-    <div class="topbar-left">
-
-      <div class="page-title">
-        ✨ Nouveau projet
-      </div>
-
-     
+    <div>
+      
+      <h1 class="page-title">Nouveau projet</h1>
     </div>
 
-    <div class="actions">
-
-      <!-- RETOUR -->
-      <button class="btn btn-back" (click)="goBack()">
-        ↩ Retour
-      </button>
-
-    </div>
+    <button class="btn btn-back" (click)="goBack()">
+      ← Retour
+    </button>
 
   </div>
 
   <!-- FORM -->
   <form [formGroup]="form" (ngSubmit)="submit()" class="form-shell">
 
-    <!-- ================= PROJET ================= -->
-    <div class="section">
+    <!-- ================= CADENCE (lookup terminal) ================= -->
+    <div class="section section-cadence" [class.is-verified]="cadenceProjet">
 
-      <div class="section-title">
-        📌 Informations projet
+      <div class="section-header">
+        <div class="section-icon">⌁</div>
+        <div>
+          <h3>Vérification Cadence ERP</h3>
+          <span>Le projet doit déjà exister dans Cadence pour continuer</span>
+        </div>
+      </div>
+
+      <div class="query-bar">
+
+        <div class="query-input">
+          <span class="query-prefix">N°</span>
+          <input
+            formControlName="numeroCadence"
+            placeholder="Ex. 4021"
+            autocomplete="off">
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-verify"
+          [disabled]="verifying"
+          (click)="verifierNumero()">
+          <span *ngIf="!verifying">Vérifier</span>
+          <span *ngIf="verifying">Recherche…</span>
+        </button>
+
+      </div>
+
+      <small class="error"
+        *ngIf="form.get('numeroCadence')?.touched && form.get('numeroCadence')?.hasError('required')">
+        Champ obligatoire
+      </small>
+
+      <!-- Résultat trouvé — fiche technique -->
+      <div class="cadence-receipt" *ngIf="cadenceProjet">
+        <div class="receipt-status ok">Correspondance trouvée</div>
+        <div class="receipt-row">
+          <span class="receipt-label">Projet</span>
+          <span class="receipt-value">{{ cadenceProjet['NOM'] }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Client</span>
+          <span class="receipt-value">
+            {{ cadenceProjet['ID_CLIENT']?.NOM }}
+            <span class="receipt-code" *ngIf="cadenceProjet['ID_CLIENT']?.CODE">{{ cadenceProjet['ID_CLIENT']?.CODE }}</span>
+          </span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Type</span>
+          <span class="receipt-value">{{ cadenceProjet['ID_TYPE_PROJET']?.NOM }}</span>
+        </div>
+      </div>
+
+      <!-- Résultat introuvable -->
+      <div class="cadence-receipt error-state" *ngIf="cadenceIntrouvable">
+        <div class="receipt-status ko">Aucune correspondance</div>
+        <p>Ce numéro n'existe pas dans Cadence. Le projet doit d'abord y être créé.</p>
+      </div>
+
+    </div>
+
+    <!-- ================= PROJET ================= -->
+    <div class="section section-projet" [class.is-locked]="!cadenceProjet">
+
+      <div class="section-header">
+        <div class="section-icon">📌</div>
+        <div>
+          <h3>Informations projet</h3>
+          <span>Détails du projet à créer</span>
+        </div>
       </div>
 
       <div class="grid">
 
         <div class="field">
-          <label>🏷 Nom projet</label>
-          <input formControlName="nomProjet" placeholder="Nom du projet">
+          <label>Nom du projet</label>
+          <div class="input-icon">
+            <span>🏷</span>
+            <input formControlName="nomProjet" placeholder="Nom du projet">
+          </div>
+          <small class="error"
+            *ngIf="form.get('nomProjet')?.touched && form.get('nomProjet')?.hasError('required')">
+            Champ obligatoire
+          </small>
         </div>
 
         <div class="field">
-          <label>⚙️ Type projet</label>
+          <label>Type projet</label>
           <select formControlName="idTypeProjet">
             <option [ngValue]="0">Sélectionner</option>
             <option *ngFor="let t of typesProjet$ | async" [ngValue]="t.idTypeProjet">
               {{ t.libelle }}
             </option>
           </select>
+          <small class="error"
+            *ngIf="form.get('idTypeProjet')?.touched && form.get('idTypeProjet')?.hasError('min')">
+            Veuillez sélectionner un type
+          </small>
+        </div>
+
+        <div class="field">
+          <label>Date fin</label>
+          <div class="input-icon">
+            <span>📅</span>
+            <input type="date" formControlName="dateFin">
+          </div>
+          <small class="error"
+            *ngIf="form.get('dateFin')?.touched && form.get('dateFin')?.hasError('required')">
+            Champ obligatoire
+          </small>
         </div>
 
         <div class="field full">
-          <label>📝 Description</label>
-          <textarea rows="4"
-            formControlName="description"
-            placeholder="Décrire le projet...">
-          </textarea>
+          <label>Description</label>
+          <textarea rows="5" formControlName="description" placeholder="Description du projet"></textarea>
         </div>
 
       </div>
+
+      <div class="lock-overlay" *ngIf="!cadenceProjet">
+        <span class="lock-icon">🔒</span>
+        Vérifiez d'abord le numéro Cadence
+      </div>
+
     </div>
 
-    <div class="divider"></div>
-
     <!-- ================= CLIENT ================= -->
-    <div class="section">
+    <div class="section section-client" [class.is-locked]="!cadenceProjet">
 
-      <div class="section-title">
-        👤 Informations client
+      <div class="section-header">
+        <div class="section-icon">👤</div>
+        <div>
+          <h3>Informations client</h3>
+          <span>Coordonnées du client</span>
+        </div>
       </div>
 
       <div class="grid">
 
         <div class="field">
-          <label>👤 Nom</label>
-          <input formControlName="nomClient">
+          <label>Nom</label>
+          <div class="input-icon">
+            <span>👤</span>
+            <input formControlName="nomClient" placeholder="Nom">
+          </div>
+          <small class="error"
+            *ngIf="form.get('nomClient')?.touched && form.get('nomClient')?.hasError('required')">
+            Champ obligatoire
+          </small>
+        </div>
+
+     
+
+        <div class="field">
+          <label>Email</label>
+          <div class="input-icon">
+            <span>✉️</span>
+            <input formControlName="emailClient" placeholder="Adresse email">
+          </div>
+          <small class="error"
+            *ngIf="form.get('emailClient')?.touched && form.get('emailClient')?.hasError('required')">
+            Email obligatoire
+          </small>
+          <small class="error"
+            *ngIf="form.get('emailClient')?.touched && form.get('emailClient')?.hasError('email')">
+            Format email invalide
+          </small>
         </div>
 
         <div class="field">
-          <label>👤 Prénom</label>
-          <input formControlName="prenomClient">
+          <label>Téléphone</label>
+          <div class="input-icon">
+            <span>📞</span>
+            <input formControlName="telephoneClient" placeholder="Téléphone">
+          </div>
+          <small class="error"
+            *ngIf="form.get('telephoneClient')?.touched && form.get('telephoneClient')?.hasError('required')">
+            Téléphone obligatoire
+          </small>
+          <small class="error"
+            *ngIf="form.get('telephoneClient')?.touched && form.get('telephoneClient')?.hasError('pattern')">
+            Numéro invalide
+          </small>
         </div>
 
-        <div class="field">
-          <label>✉️ Email</label>
-          <input formControlName="emailClient">
-        </div>
-
-        <div class="field">
-          <label>📞 Téléphone</label>
-          <input formControlName="telephoneClient">
+        <div class="field full">
+          <label>Adresse</label>
+          <div class="input-icon">
+            <span>📍</span>
+            <input formControlName="adresseClient" placeholder="Adresse du client">
+          </div>
         </div>
 
       </div>
+
+      <div class="lock-overlay" *ngIf="!cadenceProjet">
+        <span class="lock-icon">🔒</span>
+        Vérifiez d'abord le numéro Cadence
+      </div>
+
     </div>
 
-    <!-- ================= ACTION ================= -->
+    <!-- BUTTON -->
     <div class="actions">
-
       <button type="submit" class="btn btn-primary" [disabled]="loading">
-        ➕ {{ loading ? 'Enregistrement...' : 'Créer projet' }}
+        {{ loading ? 'Enregistrement…' : 'Créer le projet' }}
       </button>
-
     </div>
 
   </form>
